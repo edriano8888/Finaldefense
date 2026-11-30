@@ -75,6 +75,20 @@
             background: rgba(0, 0, 0, 0.1);
             border-radius: 10px;
         }
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover {
+            -webkit-box-shadow: 0 0 0 1000px #f9fafb inset !important;
+            -webkit-text-fill-color: #1f2937 !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+        input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+            -webkit-text-fill-color: #1f2937 !important;
+        }
     </style>
 </head>
 <body class="bg-brand-offwhite h-screen flex overflow-hidden font-sans">
@@ -177,11 +191,11 @@
                 <div class="space-y-1.5">
                     <label for="name" class="block text-xs font-black text-gray-500 uppercase tracking-wider ml-1">Full Name</label>
                     <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4.5 flex items-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
+                        <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
                             <i class="fas fa-user text-sm"></i>
                         </div>
                         <input type="text" name="name" id="name" required 
-                            class="block w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border-2 border-gray-100 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
+                            class="block w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border-2 border-gray-200/80 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
                             placeholder="e.g. Juan Dela Cruz">
                     </div>
                 </div>
@@ -190,11 +204,11 @@
                 <div class="space-y-1.5">
                     <label for="email" class="block text-xs font-black text-gray-500 uppercase tracking-wider ml-1">Work Email</label>
                     <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4.5 flex items-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
+                        <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
                             <i class="fas fa-envelope text-sm"></i>
                         </div>
                         <input type="email" name="email" id="email" required 
-                            class="block w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border-2 border-gray-100 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
+                            class="block w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border-2 border-gray-200/80 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
                             placeholder="name@company.com">
                     </div>
                 </div>
@@ -203,14 +217,14 @@
                 <div class="space-y-1.5">
                     <label for="password" class="block text-xs font-black text-gray-500 uppercase tracking-wider ml-1">Password (min 8 characters)</label>
                     <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4.5 flex items-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
+                        <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
                             <i class="fas fa-lock text-sm"></i>
                         </div>
                         <input type="password" name="password" id="password" required 
-                            class="block w-full pl-11 pr-12 py-3.5 bg-gray-50/80 border-2 border-gray-100 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
+                            class="block w-full pl-11 pr-12 py-3.5 bg-gray-50/80 border-2 border-gray-200/80 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
                             placeholder="••••••••••••">
-                        <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-brand-green transition-colors">
-                            <i class="fas fa-eye-slash" id="toggleIcon"></i>
+                        <button type="button" id="togglePassword" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-gray-400 hover:text-brand-green transition-colors cursor-pointer">
+                            <i class="fas fa-eye-slash text-sm" id="toggleIcon"></i>
                         </button>
                     </div>
                     <p id="passwordWarning" class="text-xs text-rose-500 font-bold hidden">⚠️ Password must be at least 8 characters long</p>
@@ -220,14 +234,14 @@
                 <div class="space-y-1.5">
                     <label for="confirm_password" class="block text-xs font-black text-gray-500 uppercase tracking-wider ml-1">Confirm Password</label>
                     <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4.5 flex items-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
+                        <div class="absolute inset-y-0 left-0 w-11 flex items-center justify-center pointer-events-none text-gray-400 group-focus-within:text-brand-green transition-colors">
                             <i class="fas fa-shield-alt text-sm"></i>
                         </div>
                         <input type="password" name="confirm_password" id="confirm_password" required 
-                            class="block w-full pl-11 pr-12 py-3.5 bg-gray-50/80 border-2 border-gray-100 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
+                            class="block w-full pl-11 pr-12 py-3.5 bg-gray-50/80 border-2 border-gray-200/80 rounded-2xl focus:outline-none focus:bg-white focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 transition-all font-bold text-gray-800 placeholder-gray-400 text-sm" 
                             placeholder="••••••••••••">
-                        <button type="button" id="toggleConfirmPassword" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-brand-green transition-colors">
-                            <i class="fas fa-eye-slash" id="toggleConfirmIcon"></i>
+                        <button type="button" id="toggleConfirmPassword" aria-label="Toggle confirm password visibility" class="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-gray-400 hover:text-brand-green transition-colors cursor-pointer">
+                            <i class="fas fa-eye-slash text-sm" id="toggleConfirmIcon"></i>
                         </button>
                     </div>
                     <p id="confirmPasswordWarning" class="text-xs text-rose-500 font-bold hidden">⚠️ Passwords do not match</p>
