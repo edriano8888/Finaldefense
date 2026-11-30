@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Instroom</title>
     <link rel="icon" type="image/png" href="<?= base_url('assets/images/logo_icon.png') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico') ?>">
@@ -56,7 +57,7 @@
         <?php $this->load->view('partials/header', ['parent' => 'Influencer', 'child' => 'Dashboard']); ?>
 
         <!-- Main Content -->
-        <main class="flex-1 overflow-y-auto bg-[#F8FAFC] p-6 md:p-8 scroll-smooth">
+        <main class="flex-1 overflow-y-auto bg-[#F8FAFC] p-4 sm:p-6 md:p-8 scroll-smooth">
             <?php
                 $fmt = function($n) {
                     if ($n >= 1000000) return number_format($n/1000000, 1) . 'M';

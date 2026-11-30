@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Activity Logs - Instroom</title>
     <link rel="icon" type="image/png" href="<?= base_url('assets/images/logo_icon.png') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico') ?>">
