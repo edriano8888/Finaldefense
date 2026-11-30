@@ -88,12 +88,15 @@
     <div class="flex-1 flex flex-col h-screen overflow-hidden relative bg-[#F8FAFC]">
         
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 z-20 sticky top-0 shadow-xs">
-            <div class="flex items-center gap-3">
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-3 sm:px-6 z-20 sticky top-0 shadow-xs">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" class="md:hidden text-gray-500 hover:text-gray-700 p-2 rounded-xl hover:bg-gray-100" onclick="toggleSidebar()" aria-label="Open menu">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
                 <a href="<?= base_url('email') ?>" class="text-gray-500 hover:text-gray-700 p-2 rounded-xl hover:bg-gray-50 transition-colors">
                     <i class="fas fa-arrow-left text-lg"></i>
                 </a>
-                <h1 class="text-lg font-bold text-gray-900 tracking-tight">
+                <h1 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight truncate">
                     Compose New Message
                 </h1>
             </div>
@@ -118,7 +121,7 @@
             </aside>
 
             <!-- Conversation Compose Main Pane -->
-            <main class="flex-1 bg-[#F8FAFC] p-6 overflow-y-auto flex justify-center">
+            <main class="flex-1 bg-[#F8FAFC] p-3 sm:p-6 overflow-y-auto flex justify-center">
                 <div class="w-full max-w-3xl">
                     <form id="compose-form" class="bg-white rounded-2xl border border-gray-200 shadow-card overflow-hidden flex flex-col">
                         <!-- Form Inputs -->

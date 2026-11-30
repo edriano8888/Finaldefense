@@ -119,7 +119,7 @@
                     </div>
 
                     <!-- Card Body: Stats Summary -->
-                    <div class="p-8 grid grid-cols-2 gap-6">
+                    <div class="p-5 sm:p-8 grid grid-cols-2 gap-4 sm:gap-6">
                         <div class="space-y-1">
                             <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Active Campaigns</p>
                             <div class="flex items-baseline gap-2">

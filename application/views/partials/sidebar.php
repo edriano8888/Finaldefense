@@ -192,8 +192,11 @@ if (!function_exists('get_sidebar_icon_class')) {
     }
 </style>
 
+<!-- Mobile Backdrop -->
+<div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-40 md:hidden" onclick="toggleSidebar()"></div>
+
 <!-- Sidebar Container -->
-<aside id="sidebar" class="relative w-72 bg-[#0F6B3E] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex fixed md:relative z-30 h-full top-0 left-0 shadow-xl">
+<aside id="sidebar" class="fixed md:relative inset-y-0 left-0 w-72 bg-[#0F6B3E] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex z-50 md:z-30 h-full shadow-xl">
     <!-- Inline state restoration script to prevent rendering layout shifts/flickering -->
     <script>
         (function() {
@@ -305,11 +308,19 @@ if (!function_exists('get_sidebar_icon_class')) {
 <script>
     function toggleSidebar() {
         const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
         if (!sidebar) return;
-        sidebar.classList.toggle('hidden');
-        sidebar.classList.toggle('absolute');
-        sidebar.classList.toggle('z-40');
-        sidebar.classList.toggle('h-full');
+        const isHidden = sidebar.classList.contains('hidden');
+        if (isHidden) {
+            sidebar.classList.remove('hidden', 'collapsed');
+            if (window.innerWidth < 768) {
+                sidebar.style.width = '18rem';
+            }
+            if (backdrop) backdrop.classList.remove('hidden');
+        } else {
+            sidebar.classList.add('hidden');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
     }
 
     let sidebarCollapsed = false;

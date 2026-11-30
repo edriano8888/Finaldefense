@@ -167,8 +167,11 @@
     <div class="flex-1 flex flex-col h-screen overflow-hidden relative bg-[#F8FAFC]">
         
         <!-- Modern Header -->
-        <header class="h-16 bg-white border-b border-gray-200/90 flex items-center justify-between px-6 z-20 sticky top-0 shadow-xs backdrop-blur-md bg-white/95">
-            <div class="flex items-center gap-3.5 min-w-0">
+        <header class="h-16 bg-white border-b border-gray-200/90 flex items-center justify-between px-3 sm:px-6 z-20 sticky top-0 shadow-xs backdrop-blur-md bg-white/95 gap-2">
+            <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
+                <button type="button" class="md:hidden text-gray-500 hover:text-gray-700 p-2 rounded-xl hover:bg-gray-100 shrink-0" onclick="toggleSidebar()" aria-label="Open menu">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
                 <a href="<?= base_url('email') ?>" class="text-gray-500 hover:text-brand-deep p-2 rounded-xl hover:bg-emerald-50 transition-all flex items-center justify-center shrink-0" title="Back to Inbox">
                     <i class="fas fa-arrow-left text-sm"></i>
                 </a>

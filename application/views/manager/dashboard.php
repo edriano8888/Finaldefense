@@ -38,10 +38,13 @@
         $active_brand_name = $active_brand ? $active_brand->name : 'Brand';
         $available_brands = $this->Brand_model->get_all_brands();
     ?>
-    <aside id="sidebar" class="w-64 bg-[#0F172A] border-r border-white/[0.06] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-40 md:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 w-64 bg-[#0F172A] border-r border-white/[0.06] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex z-50 md:z-30 h-full shadow-2xl md:shadow-none">
         <!-- Modern Manager Brand Header -->
-        <div class="h-20 flex items-center px-6 border-b border-white/[0.08] bg-gradient-to-r from-emerald-950/30 via-transparent to-transparent">
-            <div class="flex items-center gap-3.5">
+        <div class="h-20 flex items-center justify-between px-6 border-b border-white/[0.08] bg-gradient-to-r from-emerald-950/30 via-transparent to-transparent">
+            <div class="flex items-center gap-3.5 min-w-0">
                 <!-- Glowing Logo Icon Badge -->
                 <div class="relative group cursor-pointer">
                     <div class="absolute -inset-1.5 bg-gradient-to-r from-emerald-500 via-[#1FAE5B] to-teal-400 rounded-2xl blur-xs opacity-50 group-hover:opacity-85 transition duration-300"></div>
@@ -66,6 +69,9 @@
                     </div>
                 </div>
             </div>
+            <button type="button" class="md:hidden text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors focus:outline-none shrink-0" onclick="toggleSidebar()" aria-label="Close menu">
+                <i class="fas fa-times text-base"></i>
+            </button>
         </div>
 
         <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1">
@@ -124,11 +130,16 @@
         if (typeof window.toggleSidebar !== 'function') {
             window.toggleSidebar = function() {
                 const sidebar = document.getElementById('sidebar');
+                const backdrop = document.getElementById('sidebar-backdrop');
                 if (!sidebar) return;
-                sidebar.classList.toggle('hidden');
-                sidebar.classList.toggle('absolute');
-                sidebar.classList.toggle('z-40');
-                sidebar.classList.toggle('h-full');
+                const isHidden = sidebar.classList.contains('hidden');
+                if (isHidden) {
+                    sidebar.classList.remove('hidden');
+                    if (backdrop) backdrop.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('hidden');
+                    if (backdrop) backdrop.classList.add('hidden');
+                }
             };
         }
     </script>

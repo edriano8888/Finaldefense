@@ -79,10 +79,10 @@ $user_profile_image = $CI->session->userdata('profile_image');
 </style>
 
 <!-- Top Navigation Bar -->
-<header class="h-16 glass-header flex items-center justify-between px-6 z-40 sticky top-0 shadow-sm transition-all duration-300">
+<header class="h-16 glass-header flex items-center justify-between px-3 sm:px-6 z-40 sticky top-0 shadow-sm transition-all duration-300">
     <!-- Left Section: Mobile Toggle & Breadcrumbs -->
-    <div class="flex items-center gap-4">
-        <button class="md:hidden text-gray-500 hover:text-gray-700 focus:outline-none p-2 rounded-xl hover:bg-gray-100 transition-colors" onclick="toggleSidebar()">
+    <div class="flex items-center gap-2 sm:gap-4 min-w-0">
+        <button type="button" class="md:hidden text-gray-500 hover:text-gray-700 focus:outline-none p-2 rounded-xl hover:bg-gray-100 transition-colors shrink-0" onclick="toggleSidebar()" aria-label="Open menu">
             <i class="fas fa-bars text-xl"></i>
         </button>
         
@@ -103,10 +103,10 @@ $user_profile_image = $CI->session->userdata('profile_image');
     </div>
 
     <!-- Right Section: Actions, Notifications, Brand Switcher, User Dropdown -->
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-1.5 sm:gap-4 shrink-0">
         
         <!-- Closed Collaboration Process Button -->
-        <button type="button" onclick="toggleWorkflowModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-green/10 text-brand-green hover:bg-brand-green hover:text-white border border-brand-green/20 font-bold text-xs transition-all shadow-xs" title="View 10-Step Closed Collaboration Process">
+        <button type="button" onclick="toggleWorkflowModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-brand-green/10 text-brand-green hover:bg-brand-green hover:text-white border border-brand-green/20 font-bold text-xs transition-all shadow-xs" title="View 10-Step Closed Collaboration Process">
             <i class="fas fa-sitemap"></i>
             <span class="hidden lg:inline">Collaboration Process</span>
         </button>
@@ -114,11 +114,11 @@ $user_profile_image = $CI->session->userdata('profile_image');
         <!-- Notification Dropdown Container -->
         <div class="relative" id="notif-container">
             <button type="button" onclick="toggleNotifMenu()" class="relative p-2 text-gray-400 hover:text-brand-deep transition-all rounded-full hover:bg-slate-100 focus:outline-none">
-                <i class="far fa-bell text-xl"></i>
+                <i class="far fa-bell text-lg sm:text-xl"></i>
                 <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center px-1 border-2 border-white leading-none badge-pulse-indicator"></span>
             </button>
             
-            <div id="notif-menu" class="hidden dropdown-menu-animate absolute right-0 top-full mt-2 w-[420px] max-w-[90vw] bg-white rounded-2xl shadow-xl border border-slate-100 z-50 overflow-hidden">
+            <div id="notif-menu" class="hidden dropdown-menu-animate fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[4.25rem] sm:top-full sm:mt-2 sm:w-[420px] bg-white rounded-2xl shadow-xl border border-slate-100 z-50 overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                     <span class="font-bold text-slate-800 text-base flex items-center gap-2">
                         <i class="fas fa-bell text-brand-green text-sm"></i> Notifications
@@ -144,13 +144,13 @@ $user_profile_image = $CI->session->userdata('profile_image');
 
         <!-- Brand Menu Selector Dropdown -->
         <div class="relative" id="brand-menu-container">
-            <button type="button" onclick="toggleBrandMenu()" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 transition-all focus:outline-none shadow-xs">
-                <i class="fas fa-building text-slate-400 text-sm"></i>
-                <span class="text-sm font-bold text-slate-700 max-w-[180px] truncate"><?php echo html_escape($active_brand_name); ?></span>
-                <i class="fas fa-chevron-down text-slate-400 text-[10px] ml-1 transition-transform" id="brand-chevron"></i>
+            <button type="button" onclick="toggleBrandMenu()" class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 transition-all focus:outline-none shadow-xs">
+                <i class="fas fa-building text-slate-400 text-xs sm:text-sm"></i>
+                <span class="text-xs sm:text-sm font-bold text-slate-700 max-w-[85px] sm:max-w-[180px] truncate"><?php echo html_escape($active_brand_name); ?></span>
+                <i class="fas fa-chevron-down text-slate-400 text-[10px] ml-0.5 transition-transform" id="brand-chevron"></i>
             </button>
             
-            <div id="brand-menu" class="hidden dropdown-menu-animate absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
+            <div id="brand-menu" class="hidden dropdown-menu-animate fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[4.25rem] sm:top-full sm:mt-2 sm:w-72 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
                 <div class="px-4 py-2 bg-slate-50/50">
                     <p class="text-[10px] text-slate-400 uppercase tracking-widest font-black">Active Organization</p>
                     <p class="text-sm font-extrabold text-slate-800 truncate mt-0.5"><?php echo html_escape($active_brand_name); ?></p>
@@ -173,11 +173,11 @@ $user_profile_image = $CI->session->userdata('profile_image');
             </div>
         </div>
 
-        <div class="h-6 w-px bg-slate-200 mx-1"></div>
+        <div class="h-6 w-px bg-slate-200 mx-1 hidden sm:block"></div>
 
         <!-- User Options Dropdown -->
         <div class="relative" id="user-menu-container">
-            <button onclick="toggleUserMenu()" class="flex items-center gap-3 cursor-pointer group focus:outline-none">
+            <button onclick="toggleUserMenu()" class="flex items-center gap-2 sm:gap-3 cursor-pointer group focus:outline-none">
                 <div class="text-right hidden sm:block">
                     <p class="text-sm font-bold text-slate-700 group-hover:text-brand-deep transition-colors"><?php echo html_escape($user_name); ?></p>
                     <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider"><?php echo html_escape(ucfirst($user_role)); ?></p>
@@ -196,7 +196,7 @@ $user_profile_image = $CI->session->userdata('profile_image');
                 <i class="fas fa-chevron-down text-slate-400 text-[10px] transition-transform" id="user-chevron"></i>
             </button>
             
-            <div id="user-menu" class="hidden dropdown-menu-animate absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-50">
+            <div id="user-menu" class="hidden dropdown-menu-animate fixed sm:absolute right-3 sm:right-0 top-[4.25rem] sm:top-full sm:mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-50">
                 <div class="px-4 py-3 border-b border-slate-100">
                     <p class="text-[10px] text-slate-400 uppercase tracking-widest font-black">Logged in as</p>
                     <p class="text-xs font-bold text-slate-700 truncate mt-0.5"><?php echo html_escape($user_name); ?></p>

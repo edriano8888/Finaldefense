@@ -13,13 +13,19 @@
 </head>
 <body class="bg-gray-50 h-screen flex overflow-hidden text-gray-800 font-sans">
 
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-40 md:hidden" onclick="toggleSidebar()"></div>
+
     <!-- Sidebar -->
-    <aside class="w-64 bg-[#111827] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex">
-        <div class="h-16 flex items-center px-6 border-b border-white/10">
+    <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 w-64 bg-[#111827] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex z-50 md:z-30 h-full shadow-2xl md:shadow-none">
+        <div class="h-16 flex items-center justify-between px-6 border-b border-white/10">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 bg-brand-green rounded-lg flex items-center justify-center text-white font-bold">A</div>
                 <span class="text-xl font-bold tracking-tight text-white">Admin Panel</span>
             </div>
+            <button type="button" class="md:hidden text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10" onclick="toggleSidebar()" aria-label="Close menu">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
 
         <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1">
@@ -77,8 +83,13 @@
     <div class="flex-1 flex flex-col overflow-hidden">
         
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 z-10">
-            <h2 class="text-lg font-semibold text-gray-800">System Activity Logs</h2>
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 z-20 sticky top-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" class="md:hidden text-gray-500 hover:text-gray-800 p-2 rounded-xl hover:bg-gray-100 shrink-0" onclick="toggleSidebar()" aria-label="Open menu">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <h2 class="text-base sm:text-lg font-semibold text-gray-800 truncate">System Activity Logs</h2>
+            </div>
             
             <div class="flex items-center gap-4">
                 <div class="h-8 w-px bg-gray-200 mx-2"></div>
@@ -122,7 +133,7 @@
         </header>
 
         <!-- Main Scrollable Area -->
-        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-4 sm:p-6">
             
             <!-- Logs Table -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -199,6 +210,20 @@
     </div>
 
     <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar) return;
+            const isHidden = sidebar.classList.contains('hidden');
+            if (isHidden) {
+                sidebar.classList.remove('hidden');
+                if (backdrop) backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('hidden');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
+
         function toggleUserMenu() {
             const menu = document.getElementById('user-menu');
             menu.classList.toggle('hidden');

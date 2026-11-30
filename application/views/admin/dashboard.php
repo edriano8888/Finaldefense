@@ -35,11 +35,14 @@
 </head>
 <body class="bg-gray-100 h-screen flex overflow-hidden text-gray-900 font-sans">
 
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-40 md:hidden" onclick="toggleSidebar()"></div>
+
     <!-- Sidebar -->
-    <aside class="w-64 bg-[#0A0A0C] border-r border-white/[0.06] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex">
+    <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 w-64 bg-[#0A0A0C] border-r border-white/[0.06] flex-shrink-0 flex flex-col transition-all duration-300 hidden md:flex z-50 md:z-30 h-full shadow-2xl md:shadow-none">
         <!-- Modern Admin Brand Header -->
-        <div class="h-20 flex items-center px-6 border-b border-white/[0.08] bg-gradient-to-r from-red-950/30 via-transparent to-transparent">
-            <div class="flex items-center gap-3.5">
+        <div class="h-20 flex items-center justify-between px-6 border-b border-white/[0.08] bg-gradient-to-r from-red-950/30 via-transparent to-transparent">
+            <div class="flex items-center gap-3.5 min-w-0">
                 <!-- Glowing Logo Icon Badge -->
                 <div class="relative group cursor-pointer">
                     <div class="absolute -inset-1.5 bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 rounded-2xl blur-xs opacity-50 group-hover:opacity-80 transition duration-300"></div>
@@ -64,6 +67,9 @@
                     </div>
                 </div>
             </div>
+            <button type="button" class="md:hidden text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors focus:outline-none shrink-0" onclick="toggleSidebar()" aria-label="Close menu">
+                <i class="fas fa-times text-base"></i>
+            </button>
         </div>
 
         <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1.5">
@@ -115,16 +121,19 @@
 
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-hidden">
-        <header class="h-20 bg-white border-b border-gray-200/80 flex items-center justify-between px-8 z-10 sticky top-0 shadow-xs">
-            <div class="flex items-center gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#111] to-[#1C1C20] border border-gray-800 flex items-center justify-center shadow-sm p-2 md:hidden">
+        <header class="h-16 sm:h-20 bg-white border-b border-gray-200/80 flex items-center justify-between px-4 sm:px-8 z-30 sticky top-0 shadow-xs gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button type="button" class="md:hidden text-gray-500 hover:text-gray-800 p-2 rounded-xl hover:bg-gray-100 focus:outline-none shrink-0" onclick="toggleSidebar()" aria-label="Open menu">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#111] to-[#1C1C20] border border-gray-800 flex items-center justify-center shadow-sm p-1.5 md:hidden shrink-0">
                         <img src="<?php echo base_url('assets/images/logo_icon.png'); ?>" alt="Instroom" class="w-full h-full object-contain">
                     </div>
-                    <div class="flex flex-col">
-                        <div class="flex items-center gap-2.5">
-                            <h2 class="text-lg font-black text-gray-900 tracking-tight">Admin Console</h2>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-50 text-red-700 border border-red-100 shadow-xs">
+                    <div class="flex flex-col min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-base sm:text-lg font-black text-gray-900 tracking-tight truncate">Admin Console</h2>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-50 text-red-700 border border-red-100 shadow-xs shrink-0">
                                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
                                 Root Level
                             </span>
@@ -133,21 +142,21 @@
                     </div>
                 </div>
             </div>
-            <div class="flex items-center gap-4">
-                <div class="h-8 w-px bg-gray-200 mx-2"></div>
-                <div class="relative group">
-                    <button class="flex items-center gap-3 focus:outline-none">
+            <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div class="h-8 w-px bg-gray-200 mx-1 hidden sm:block"></div>
+                <div class="relative" id="admin-user-menu-container">
+                    <button type="button" onclick="toggleAdminUserMenu()" class="flex items-center gap-2 sm:gap-3 focus:outline-none cursor-pointer">
                         <div class="text-right hidden sm:block">
                             <p class="text-sm font-black text-gray-900">System Admin</p>
                             <p class="text-[10px] font-extrabold text-red-600 uppercase tracking-wider">Super Administrator</p>
                         </div>
-                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 border border-red-400/30 flex items-center justify-center text-white font-extrabold shadow-md shadow-red-500/20 text-xs">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 border border-red-400/30 flex items-center justify-center text-white font-extrabold shadow-md shadow-red-500/20 text-xs">
                             <i class="fas fa-shield-alt text-sm"></i>
                         </div>
-                        <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform group-hover:rotate-180"></i>
+                        <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
                     </button>
                     <!-- Dropdown Menu -->
-                    <div class="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-2xl py-1.5 border border-gray-100 hidden group-hover:block hover:block z-50">
+                    <div id="admin-user-menu" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-2xl py-1.5 border border-gray-100 z-50">
                         <div class="px-4 py-2 border-b border-gray-100">
                             <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Admin Account</p>
                             <p class="text-xs font-bold text-gray-800 truncate">admin@armfulmedia.com</p>
@@ -167,7 +176,7 @@
             </div>
         </header>
 
-        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6 md:p-8">
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-4 sm:p-6 md:p-8">
             
             <!-- Dashboard Overview -->
             <?php if ($section === 'dashboard'): ?>
@@ -509,6 +518,7 @@
                 <div class="p-4 border-b border-gray-200 bg-gray-50">
                     <h3 class="font-bold text-gray-900">Available Backups</h3>
                 </div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-white text-gray-600 font-medium border-b border-gray-200">
                         <tr>
@@ -534,6 +544,7 @@
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
             <?php endif; ?>
 
@@ -1045,6 +1056,7 @@
                         <option>Login</option>
                     </select>
                 </div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-white text-gray-600 font-medium border-b border-gray-200">
                         <tr>
@@ -1059,13 +1071,13 @@
                         <?php if(isset($logs) && !empty($logs)): ?>
                             <?php foreach($logs as $log): ?>
                             <tr class="hover:bg-gray-50">
-                                <td class="p-4 font-mono text-xs text-gray-500"><?php echo $log->created_at; ?></td>
-                                <td class="p-4 font-medium text-gray-900"><?php echo $log->user_name; ?></td>
-                                <td class="p-4">
+                                <td class="p-4 font-mono text-xs text-gray-500 whitespace-nowrap"><?php echo $log->created_at; ?></td>
+                                <td class="p-4 font-medium text-gray-900 whitespace-nowrap"><?php echo $log->user_name; ?></td>
+                                <td class="p-4 whitespace-nowrap">
                                     <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs border border-gray-200 font-medium"><?php echo $log->action; ?></span>
                                 </td>
-                                <td class="p-4 text-gray-500 text-xs"><?php echo $log->details; ?></td>
-                                <td class="p-4 text-gray-500 text-xs font-mono"><?php echo $log->ip_address; ?></td>
+                                <td class="p-4 text-gray-500 text-xs min-w-[200px]"><?php echo $log->details; ?></td>
+                                <td class="p-4 text-gray-500 text-xs font-mono whitespace-nowrap"><?php echo $log->ip_address; ?></td>
                             </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
@@ -1075,11 +1087,36 @@
                         <?php endif; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
             <?php endif; ?>
 
         </main>
     </div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar) return;
+            const isHidden = sidebar.classList.contains('hidden');
+            if (isHidden) {
+                sidebar.classList.remove('hidden');
+                if (backdrop) backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('hidden');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
+        function toggleAdminUserMenu() {
+            const menu = document.getElementById('admin-user-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+        document.addEventListener('click', function(e) {
+            const c = document.getElementById('admin-user-menu-container');
+            const m = document.getElementById('admin-user-menu');
+            if (c && m && !c.contains(e.target)) m.classList.add('hidden');
+        });
+    </script>
     <?php $this->load->view('partials/toast'); ?>
 </body>
 </html>

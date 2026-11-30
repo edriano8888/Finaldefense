@@ -68,46 +68,70 @@
     <div class="flex-1 flex flex-col h-screen overflow-hidden relative bg-[#F8FAFC]">
         
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 z-20 sticky top-0 shadow-xs">
-            <div class="flex items-center gap-3">
-                <button class="md:hidden text-gray-500 hover:text-gray-700 p-2" onclick="toggleSidebar()">
-                    <i class="fas fa-bars text-xl"></i>
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-3 sm:px-6 z-20 sticky top-0 shadow-xs gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <button type="button" class="md:hidden text-gray-500 hover:text-gray-700 p-2 rounded-xl hover:bg-gray-100 shrink-0" onclick="toggleSidebar()" aria-label="Open menu">
+                    <i class="fas fa-bars text-lg"></i>
                 </button>
-                <h1 class="text-lg font-bold text-gray-900 tracking-tight flex items-center gap-2">
-                    <i class="fas fa-inbox text-brand-green text-lg animate-pulse"></i>
-                    Inbox Workspace
+                <h1 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight flex items-center gap-2 truncate">
+                    <i class="fas fa-inbox text-brand-green text-base sm:text-lg shrink-0"></i>
+                    <span class="truncate">Inbox</span>
                 </h1>
                 <?php if ($unread_count > 0): ?>
-                    <span id="unread-count-badge" class="bg-emerald-100 text-brand-deep text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-200 shadow-xs"><?= $unread_count ?> Unread</span>
+                    <span id="unread-count-badge" class="bg-emerald-100 text-brand-deep text-[10px] sm:text-xs font-extrabold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-200 shadow-xs shrink-0"><?= $unread_count ?></span>
                 <?php endif; ?>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <?php if ($unread_count > 0): ?>
-                    <button type="button" onclick="markAllRead(event)" id="mark-all-read-btn" class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl transition-all shadow-xs cursor-pointer" title="Mark all messages as read and clear sidebar notification">
+                    <button type="button" onclick="markAllRead(event)" id="mark-all-read-btn" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 sm:px-3.5 py-2 rounded-xl transition-all shadow-xs cursor-pointer" title="Mark all messages as read and clear sidebar notification">
                         <i class="fas fa-check-double text-brand-green"></i>
-                        <span>Mark All Read</span>
+                        <span class="hidden sm:inline">Mark All Read</span>
                     </button>
                 <?php endif; ?>
-                <button onclick="syncInbox()" id="sync-btn" class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 px-3.5 py-2.5 rounded-xl transition-all shadow-xs" title="Sync inbox from Gmail">
+                <button onclick="syncInbox()" id="sync-btn" class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 px-2.5 sm:px-3.5 py-2 rounded-xl transition-all shadow-xs" title="Sync inbox from Gmail">
                     <i class="fas fa-sync text-brand-green" id="sync-icon"></i>
-                    Sync Inbox
+                    <span class="hidden sm:inline">Sync Inbox</span>
                 </button>
-                <a href="<?= base_url('email/drips') ?>" class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 px-3.5 py-2 rounded-xl transition-all shadow-xs">
+                <a href="<?= base_url('email/drips') ?>" class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 px-3.5 py-2 rounded-xl transition-all shadow-xs">
                     <i class="fas fa-paper-plane text-brand-green"></i>
                     Email Drips
                 </a>
-                <a href="<?= base_url('email/compose') ?>" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#0F6B3E] to-[#1FAE5B] hover:opacity-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md">
+                <a href="<?= base_url('email/compose') ?>" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#0F6B3E] to-[#1FAE5B] hover:opacity-95 text-white text-xs font-bold px-3 sm:px-4 py-2 rounded-xl transition-all shadow-md">
                     <i class="fas fa-plus text-[10px]"></i>
-                    New Email
+                    <span>New<span class="hidden sm:inline"> Email</span></span>
                 </a>
             </div>
         </header>
 
+        <!-- Mobile Inbox Connection & Folder Bar (< lg) -->
+        <div class="lg:hidden bg-white border-b border-gray-200 px-3 py-2.5 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="<?= base_url('email') ?>" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-brand-deep font-bold text-xs border border-emerald-200">Inbox</a>
+                <a href="<?= base_url('email/drips') ?>" class="px-3 py-1.5 rounded-lg bg-gray-50 text-gray-700 font-bold text-xs border border-gray-200">Drips</a>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <?php if (empty($accounts)): ?>
+                    <a href="<?= base_url('email/connect_gmail') ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-bold text-gray-700 shadow-2xs">
+                        <i class="fab fa-google text-red-500"></i> Connect Gmail
+                    </a>
+                <?php else: ?>
+                    <?php $firstAcc = $active_account ?: $accounts[0]; ?>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200 max-w-[160px] truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span class="truncate"><?= html_escape($firstAcc->email_address) ?></span>
+                    </span>
+                    <button type="button" onclick="confirmDisconnectAccount(<?= $firstAcc->id ?>, '<?= html_escape($firstAcc->email_address) ?>')" class="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 text-xs" title="Disconnect">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
+
         <!-- Main Body -->
         <div class="flex flex-1 overflow-hidden">
             <!-- Left Sub-Sidebar -->
-            <aside class="w-64 bg-white border-r border-gray-200 flex flex-col p-5 space-y-6">
+            <aside class="hidden lg:flex w-64 bg-white border-r border-gray-200 flex-col p-5 space-y-6 shrink-0">
                 <!-- Connected Email Account Card -->
                 <div>
                     <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-3">Connection Status</p>

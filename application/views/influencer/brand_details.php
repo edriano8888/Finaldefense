@@ -132,14 +132,17 @@ if (!function_exists('parse_sop_to_html')) {
 
     <div class="flex-1 flex flex-col h-screen overflow-hidden relative bg-white">
         <!-- Top Sticky Header -->
-        <header class="h-16 bg-white border-b border-slate-100 flex items-center justify-between px-6 z-20 sticky top-0 shadow-sm">
-            <div class="flex items-center text-slate-500 text-sm font-medium">
-                <a href="<?= base_url('ambassadors') ?>" class="text-slate-400 hover:text-slate-600 transition-colors flex items-center gap-1.5">
+        <header class="h-16 bg-white border-b border-slate-100 flex items-center justify-between px-3 sm:px-6 z-20 sticky top-0 shadow-sm gap-2">
+            <div class="flex items-center text-slate-500 text-xs sm:text-sm font-medium min-w-0 gap-2">
+                <button type="button" class="md:hidden text-gray-500 hover:text-gray-700 p-2 rounded-xl hover:bg-gray-100 shrink-0" onclick="toggleSidebar()" aria-label="Open menu">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <a href="<?= base_url('ambassadors') ?>" class="hidden sm:flex text-slate-400 hover:text-slate-600 transition-colors items-center gap-1.5 shrink-0">
                     <i class="fas fa-users text-xs"></i> Ambassadors
                 </a>
-                <i class="fas fa-chevron-right text-[10px] mx-3 text-slate-300"></i>
-                <span class="text-brand-deep font-bold bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs flex items-center gap-1.5 border border-emerald-100">
-                    <i class="fas fa-building text-[10px] text-brand-green"></i> <?= htmlspecialchars($brand_name) ?>
+                <i class="hidden sm:inline fas fa-chevron-right text-[10px] mx-1 text-slate-300"></i>
+                <span class="text-brand-deep font-bold bg-emerald-50 text-emerald-800 px-2.5 sm:px-3 py-1 rounded-full text-xs flex items-center gap-1.5 border border-emerald-100 truncate">
+                    <i class="fas fa-building text-[10px] text-brand-green shrink-0"></i> <span class="truncate"><?= htmlspecialchars($brand_name) ?></span>
                 </span>
             </div>
 
