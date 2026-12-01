@@ -38,12 +38,13 @@ class Activity_log_model extends CI_Model {
     private function _action_to_notif_meta($action) {
         $action_lower = strtolower(trim($action));
 
-        // Login events — only the performing user should see these
-        if ($action_lower === 'login' || $action_lower === 'user login') {
+        // Login / Logout events — only the performing user should see these
+        if (strpos($action_lower, 'login') !== false || strpos($action_lower, 'logout') !== false) {
+            $is_logout = strpos($action_lower, 'logout') !== false;
             return [
-                'type'     => 'login',
-                'icon'     => 'fa-sign-in-alt',
-                'title'    => 'New Login',
+                'type'     => $is_logout ? 'info' : 'login',
+                'icon'     => $is_logout ? 'fa-sign-out-alt' : 'fa-sign-in-alt',
+                'title'    => $is_logout ? 'Logout' : 'New Login',
                 'audience' => 'user',   // scoped by user_id in create()
             ];
         }
