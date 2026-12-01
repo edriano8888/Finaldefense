@@ -397,31 +397,14 @@ class Email_model extends CI_Model {
         if (!$include_inactive) {
             $this->db->where('is_active', TRUE);
         }
-        $accounts = $this->db->order_by('is_primary', 'DESC')
-                             ->order_by('created_at', 'ASC')
-                             ->get('email_accounts')
-                             ->result();
-
-        // If user has no personal email accounts, fallback to company/brand active accounts
-        if (empty($accounts)) {
-            $brand_id = $this->session->userdata('brand_id');
-            if ($brand_id) {
-                $this->db->where('brand_id', $brand_id);
-            }
-            if (!$include_inactive) {
-                $this->db->where('is_active', TRUE);
-            }
-            $accounts = $this->db->order_by('is_primary', 'DESC')
-                                 ->order_by('id', 'DESC')
-                                 ->get('email_accounts')
-                                 ->result();
-        }
-
-        return $accounts;
+        return $this->db->order_by('is_primary', 'DESC')
+                        ->order_by('created_at', 'ASC')
+                        ->get('email_accounts')
+                        ->result();
     }
 
     /**
-     * Get primary account for user (with brand fallback)
+     * Get primary account for user
      */
     public function get_primary_account($user_id) {
         $acc = $this->db->where('user_id', $user_id)
@@ -432,17 +415,6 @@ class Email_model extends CI_Model {
         if (!$acc) {
             $acc = $this->db->where('user_id', $user_id)
                             ->where('is_active', TRUE)
-                            ->get('email_accounts')
-                            ->row();
-        }
-        if (!$acc) {
-            $brand_id = $this->session->userdata('brand_id');
-            if ($brand_id) {
-                $this->db->where('brand_id', $brand_id);
-            }
-            $acc = $this->db->where('is_active', TRUE)
-                            ->order_by('is_primary', 'DESC')
-                            ->order_by('id', 'DESC')
                             ->get('email_accounts')
                             ->row();
         }
