@@ -26,6 +26,9 @@ class Notifications extends CI_Controller {
         $role     = (string)$this->session->userdata('role');
         $brand_id = $this->session->userdata('brand_id');
 
+        // Keep user's online presence updated on every heartbeat
+        $this->db->where('id', $user_id)->update('users', ['last_login' => date('Y-m-d H:i:s')]);
+
         $count = $this->Notification_model->count_unread($user_id, $role, $brand_id);
         $this->output
             ->set_content_type('application/json')
@@ -43,6 +46,9 @@ class Notifications extends CI_Controller {
         $user_id  = (int)$this->session->userdata('user_id');
         $role     = (string)$this->session->userdata('role');
         $brand_id = $this->session->userdata('brand_id');
+
+        // Keep user's online presence updated on every heartbeat
+        $this->db->where('id', $user_id)->update('users', ['last_login' => date('Y-m-d H:i:s')]);
 
         $items = $this->Notification_model->list_for_user($user_id, $role, $brand_id, $limit);
         $out   = [];
@@ -76,6 +82,9 @@ class Notifications extends CI_Controller {
         $role     = (string)$this->session->userdata('role');
         $brand_id = $this->session->userdata('brand_id');
 
+        // Keep user's online presence updated on every heartbeat
+        $this->db->where('id', $user_id)->update('users', ['last_login' => date('Y-m-d H:i:s')]);
+
         if ($all) {
             $this->Notification_model->mark_read($user_id, $role, $brand_id, null);
         } else {
@@ -106,6 +115,9 @@ class Notifications extends CI_Controller {
         $user_id  = (int)$this->session->userdata('user_id');
         $role     = (string)$this->session->userdata('role');
         $brand_id = $this->session->userdata('brand_id');
+
+        // Keep user's online presence updated on every heartbeat
+        $this->db->where('id', $user_id)->update('users', ['last_login' => date('Y-m-d H:i:s')]);
 
         $this->Notification_model->delete_notification($user_id, $role, $brand_id, $id);
 

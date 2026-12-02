@@ -66,6 +66,7 @@ class Auth extends CI_Controller {
                     'logged_in' => TRUE
                 );
                 $this->session->set_userdata($session_data);
+            $this->db->where('id', $user->id)->update('users', ['last_login' => date('Y-m-d H:i:s')]);
                 
                 // Log Activity
                 $this->Activity_log_model->log_activity(
@@ -129,6 +130,7 @@ class Auth extends CI_Controller {
                         'logged_in' => TRUE
                     );
                     $this->session->set_userdata($session_data);
+            $this->db->where('id', $user->id)->update('users', ['last_login' => date('Y-m-d H:i:s')]);
                     
                     redirect('influencer');
                 }
@@ -395,6 +397,7 @@ class Auth extends CI_Controller {
                 'logged_in' => TRUE
             );
             $this->session->set_userdata($session_data);
+            $this->db->where('id', $user->id)->update('users', ['last_login' => date('Y-m-d H:i:s')]);
             
             // Log Activity
             $this->Activity_log_model->log_activity(
