@@ -567,6 +567,7 @@
                 <button onclick="closeRetainerModal()" class="text-gray-400 hover:text-gray-600 text-lg">&times;</button>
             </div>
             <form id="retainer-form" class="space-y-4" onsubmit="saveRetainer(event)">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>" value="<?= $this->security->get_csrf_hash() ?>">
                 <input type="hidden" id="retainer-collab-id" name="collaboration_id">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">Monthly Retainer Amount ($/mo)</label>
