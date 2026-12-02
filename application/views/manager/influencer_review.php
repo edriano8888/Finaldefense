@@ -57,7 +57,7 @@
         </div>
         <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-xs flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-brand-green flex items-center justify-center text-lg">
-                <i class="fas fa-shield-check"></i>
+                <i class="fas fa-shield-alt"></i>
             </div>
             <div>
                 <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Compliance Status</p>
