@@ -1833,13 +1833,46 @@ class Email extends CI_Controller {
 
         if ($uid) {
             $acc = $this->Email_model->get_primary_account($uid);
+            if ($acc && $acc->provider === 'gmail' && !empty($acc->access_token) && $acc->access_token !== 'mock_token') {
+                return $acc;
+            }
+
+            $accounts = $this->Email_model->get_user_accounts($uid);
+            foreach ($accounts as $u_acc) {
+                if ($u_acc->provider === 'gmail' && !empty($u_acc->access_token) && $u_acc->access_token !== 'mock_token') {
+                    return $u_acc;
+                }
+            }
+        }
+
+        // Prefer any active Gmail OAuth account (uses HTTPS 443, works on Railway where SMTP 587 is blocked)
+        if ($bid) {
+            $brand_gmail = $this->db->where('brand_id', $bid)
+                                    ->where('provider', 'gmail')
+                                    ->where('is_active', 1)
+                                    ->where('access_token IS NOT NULL', NULL, FALSE)
+                                    ->where("access_token != ''", NULL, FALSE)
+                                    ->where("access_token != 'mock_token'", NULL, FALSE)
+                                    ->get('email_accounts')->row();
+            if ($brand_gmail) return $brand_gmail;
+        }
+
+        $any_gmail = $this->db->where('provider', 'gmail')
+                              ->where('is_active', 1)
+                              ->where('access_token IS NOT NULL', NULL, FALSE)
+                              ->where("access_token != ''", NULL, FALSE)
+                              ->where("access_token != 'mock_token'", NULL, FALSE)
+                              ->get('email_accounts')->row();
+        if ($any_gmail) return $any_gmail;
+
+        // Next, check user's non-Gmail account or auto-provision custom SMTP
+        if ($uid) {
+            $acc = $this->Email_model->get_primary_account($uid);
             if ($acc) return $acc;
 
             $accounts = $this->Email_model->get_user_accounts($uid);
             if (!empty($accounts)) return $accounts[0];
 
-            // Auto-provision an SMTP sender account specifically for this user
-            // so both Email Drips and Inbox share the same account_id
             $smtp_email = getenv('SMTP_USER') ?: ($_ENV['SMTP_USER'] ?? 'hardenfaderon@gmail.com');
             $display_name = $this->session->userdata('name') ?: 'Instroom Outreach';
             $this->db->insert('email_accounts', [
