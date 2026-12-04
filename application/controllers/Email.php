@@ -814,13 +814,7 @@ class Email extends CI_Controller {
         }
         
         if (!$account) {
-            $account = $this->Email_model->get_primary_account($this->user_id);
-            if (!$account) {
-                $user_accounts = $this->Email_model->get_user_accounts($this->user_id);
-                if (!empty($user_accounts)) {
-                    $account = $user_accounts[0];
-                }
-            }
+            $account = $this->_resolve_sender_account($this->user_id, $this->brand_id);
         }
         
         if (!$account) {
@@ -1823,6 +1817,46 @@ class Email extends CI_Controller {
             ]));
     }
 
+    /**
+     * Resolve an active sender email account for a user/brand,
+     * falling back to brand/system accounts or auto-provisioning SMTP.
+     */
+    private function _resolve_sender_account($user_id = null, $brand_id = null) {
+        $uid = $user_id ?: $this->user_id;
+        $bid = $brand_id ?: $this->brand_id;
+
+        if ($uid) {
+            $acc = $this->Email_model->get_primary_account($uid);
+            if ($acc) return $acc;
+
+            $accounts = $this->Email_model->get_user_accounts($uid);
+            if (!empty($accounts)) return $accounts[0];
+        }
+
+        if ($bid) {
+            $brand_acc = $this->db->where('brand_id', $bid)->where('is_active', 1)->get('email_accounts')->row();
+            if ($brand_acc) return $brand_acc;
+        }
+
+        $first_acc = $this->db->where('is_active', 1)->get('email_accounts')->row();
+        if ($first_acc) return $first_acc;
+
+        // Auto-provision a system SMTP sender account so new users can send immediately
+        $smtp_email = getenv('SMTP_USER') ?: ($_ENV['SMTP_USER'] ?? 'hardenfaderon@gmail.com');
+        $display_name = $this->session->userdata('name') ?: 'Instroom Outreach';
+        $this->db->insert('email_accounts', [
+            'user_id' => $uid ?: 1,
+            'brand_id' => $bid ?: null,
+            'provider' => 'smtp',
+            'email_address' => $smtp_email,
+            'display_name' => $display_name,
+            'is_primary' => 1,
+            'is_active' => 1
+        ]);
+        $new_id = $this->db->insert_id();
+        return $new_id ? $this->Email_model->get_account($new_id) : null;
+    }
+
     private function _process_single_drip_campaign($drip_id, $drip = null, $max_batch = 0) {
         if (!$drip) {
             $drip = $this->db->where('id', $drip_id)->get('email_drips')->row();
@@ -1889,35 +1923,10 @@ class Email extends CI_Controller {
                 continue;
             }
 
-            // Get sender's primary email account
+            // Get sender's primary email account (with brand/system/SMTP fallback for new users)
             $user_id = $this->session->userdata('user_id') ?: $drip->user_id;
-            $primary_account = $this->Email_model->get_primary_account($user_id);
-            if (!$primary_account) {
-                // Fallback to any account for that user
-                $accounts = $this->Email_model->get_user_accounts($user_id);
-                if (!empty($accounts)) {
-                    $primary_account = $accounts[0];
-                }
-            }
-
-            if (!$primary_account) {
-                // Fallback to any active account for the brand
-                $brand_id = $this->session->userdata('brand_id') ?: $drip->brand_id;
-                $this->db->where('brand_id', $brand_id);
-                $this->db->where('is_active', 1);
-                $brand_account = $this->db->get('email_accounts')->row();
-                if ($brand_account) {
-                    $primary_account = $brand_account;
-                }
-            }
-
-            if (!$primary_account) {
-                // Fallback to the first active account in the DB
-                $first_account = $this->db->where('is_active', 1)->get('email_accounts')->row();
-                if ($first_account) {
-                    $primary_account = $first_account;
-                }
-            }
+            $brand_id = $this->session->userdata('brand_id') ?: $drip->brand_id;
+            $primary_account = $this->_resolve_sender_account($user_id, $brand_id);
 
             if (!$primary_account) {
                 $logs[] = "Failed: Drip ID $drip_id, Creator ID {$dc->influencer_id}: No active connected email account found to send email.";
