@@ -69,10 +69,14 @@ class Email extends CI_Controller {
         // Get user's email accounts
         $data['accounts'] = $this->Email_model->get_user_accounts($this->user_id);
         
-        // Get primary or first account
+        // Get primary or first account (auto-provision SMTP account for new users)
         $data['active_account'] = $this->Email_model->get_primary_account($this->user_id);
         if (!$data['active_account'] && !empty($data['accounts'])) {
             $data['active_account'] = $data['accounts'][0];
+        }
+        if (!$data['active_account'] && $this->user_id) {
+            $data['active_account'] = $this->_resolve_sender_account($this->user_id, $this->brand_id);
+            $data['accounts'] = $this->Email_model->get_user_accounts($this->user_id);
         }
         
         // Get threads for active account
@@ -1831,6 +1835,24 @@ class Email extends CI_Controller {
 
             $accounts = $this->Email_model->get_user_accounts($uid);
             if (!empty($accounts)) return $accounts[0];
+
+            // Auto-provision an SMTP sender account specifically for this user
+            // so both Email Drips and Inbox share the same account_id
+            $smtp_email = getenv('SMTP_USER') ?: ($_ENV['SMTP_USER'] ?? 'hardenfaderon@gmail.com');
+            $display_name = $this->session->userdata('name') ?: 'Instroom Outreach';
+            $this->db->insert('email_accounts', [
+                'user_id' => $uid,
+                'brand_id' => $bid ?: null,
+                'provider' => 'smtp',
+                'email_address' => $smtp_email,
+                'display_name' => $display_name,
+                'is_primary' => 1,
+                'is_active' => 1
+            ]);
+            $new_id = $this->db->insert_id();
+            if ($new_id) {
+                return $this->Email_model->get_account($new_id);
+            }
         }
 
         if ($bid) {
@@ -1841,20 +1863,7 @@ class Email extends CI_Controller {
         $first_acc = $this->db->where('is_active', 1)->get('email_accounts')->row();
         if ($first_acc) return $first_acc;
 
-        // Auto-provision a system SMTP sender account so new users can send immediately
-        $smtp_email = getenv('SMTP_USER') ?: ($_ENV['SMTP_USER'] ?? 'hardenfaderon@gmail.com');
-        $display_name = $this->session->userdata('name') ?: 'Instroom Outreach';
-        $this->db->insert('email_accounts', [
-            'user_id' => $uid ?: 1,
-            'brand_id' => $bid ?: null,
-            'provider' => 'smtp',
-            'email_address' => $smtp_email,
-            'display_name' => $display_name,
-            'is_primary' => 1,
-            'is_active' => 1
-        ]);
-        $new_id = $this->db->insert_id();
-        return $new_id ? $this->Email_model->get_account($new_id) : null;
+        return null;
     }
 
     private function _process_single_drip_campaign($drip_id, $drip = null, $max_batch = 0) {
