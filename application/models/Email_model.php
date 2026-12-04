@@ -160,7 +160,7 @@ class Email_model extends CI_Model {
         $this->_ensure_email_drip_creators_table();
         
         $this->db->select('dc.id as link_id, dc.status, dc.current_step, dc.last_sent_at, dc.created_at as linked_at');
-        $this->db->select('c.id as collaboration_id, p.full_name, p.email, a.username, a.platform, a.profile_image');
+        $this->db->select('c.id as collaboration_id, p.full_name, p.first_name, p.last_name, p.email, a.username, a.platform, a.profile_image');
         $this->db->from('email_drip_creators dc');
         $this->db->join('collaborations c', 'c.id = dc.influencer_id', 'inner');
         $this->db->join('influencer_profiles p', 'p.id = c.profile_id', 'left');
@@ -174,7 +174,7 @@ class Email_model extends CI_Model {
         if (empty($creators)) {
             $brand_id = $this->session->userdata('brand_id');
             $this->db->select('c.id as collaboration_id, c.pipeline_status as status, 1 as current_step, c.created_at as last_sent_at');
-            $this->db->select('p.full_name, p.email, a.username, a.platform, a.profile_image');
+            $this->db->select('p.full_name, p.first_name, p.last_name, p.email, a.username, a.platform, a.profile_image');
             $this->db->from('collaborations c');
             $this->db->join('influencer_profiles p', 'p.id = c.profile_id', 'left');
             $this->db->join('influencer_accounts a', 'a.id = c.account_id', 'left');

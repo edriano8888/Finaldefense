@@ -469,7 +469,8 @@
                                     <tbody class="divide-y divide-gray-100">
                                         <?php if (!empty($drip_creators)): ?>
                                             <?php foreach ($drip_creators as $creator): 
-                                                $c_name = !empty($creator->full_name) ? $creator->full_name : (!empty($creator->username) ? $creator->username : 'Creator');
+                                                $combined_name = trim(($creator->first_name ?? '') . ' ' . ($creator->last_name ?? ''));
+                                                $c_name = !empty($creator->full_name) ? $creator->full_name : (!empty($combined_name) ? $combined_name : (!empty($creator->username) ? $creator->username : 'Creator'));
                                                 $c_email = !empty($creator->email) ? $creator->email : 'No email address';
                                                 $c_status = !empty($creator->status) ? $creator->status : 'Active';
                                                 $c_step = 'Step ' . ($creator->current_step ?? 1);

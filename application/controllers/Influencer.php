@@ -1166,7 +1166,7 @@ class Influencer extends Brand_Controller {
         $fields = [
             'username', 'followers', 'location', 'niche', 'gender', 'email', 'full_name',
             'avg_video_views', 'gmv', 'est_post_rate', 'first_name', 'last_name',
-            'platform', 'ig_username', 'notes', 'contact_number', 'product_name',
+            'platform', 'ig_username', 'notes', 'contact_number', 'contact_info', 'product_name',
             'order_number', 'product_cost', 'discount_code', 'affiliate_link',
             'shipping_address', 'tracking_link', 'assessment', 'date_reviewed', 'pipeline_status',
             'campaign_type', 'status', 'deliverables', 'fee', 'deadline'
@@ -1176,6 +1176,11 @@ class Influencer extends Brand_Controller {
             if ($this->input->post($field) !== null) {
                 $data[$field] = $this->input->post($field);
             }
+        }
+
+        // Sync email if contact_info is updated with an email address
+        if (isset($data['contact_info']) && !isset($data['email']) && filter_var(trim($data['contact_info']), FILTER_VALIDATE_EMAIL)) {
+            $data['email'] = trim($data['contact_info']);
         }
 
         // Mapped fields
@@ -1378,8 +1383,16 @@ class Influencer extends Brand_Controller {
         if ($this->input->post('full_name')) $data['full_name'] = $this->input->post('full_name');
         if ($this->input->post('email')) $data['email'] = $this->input->post('email');
         if ($this->input->post('contact_info')) $data['contact_info'] = $this->input->post('contact_info');
-        if ($this->input->post('first_name')) $data['first_name'] = $this->input->post('first_name');
-        if ($this->input->post('last_name')) $data['last_name'] = $this->input->post('last_name');
+        if ($this->input->post('first_name') !== null) $data['first_name'] = $this->input->post('first_name');
+        if ($this->input->post('last_name') !== null) $data['last_name'] = $this->input->post('last_name');
+        if (!isset($data['full_name']) && (isset($data['first_name']) || isset($data['last_name']))) {
+            $current = $this->Influencer_model->get_influencer_by_id($id);
+            if ($current) {
+                $f_name = isset($data['first_name']) ? $data['first_name'] : $current->first_name;
+                $l_name = isset($data['last_name']) ? $data['last_name'] : $current->last_name;
+                $data['full_name'] = trim($f_name . ' ' . $l_name);
+            }
+        }
         if ($this->input->post('notes')) $data['notes'] = $this->input->post('notes');
 
         $this->Influencer_model->update_influencer($id, $data);
