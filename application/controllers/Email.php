@@ -211,6 +211,7 @@ class Email extends CI_Controller {
      * Launch email drip campaign and queue/send emails to creators.
      */
     public function launch_drip_campaign() {
+        @set_time_limit(0);
         $drip_id = (int) $this->input->post('drip_id');
         $drip = $this->Email_model->get_email_drip($drip_id, $this->brand_id);
         if (!$drip) {
@@ -1777,6 +1778,7 @@ class Email extends CI_Controller {
      * Process active email drip campaigns and send scheduled follow-ups
      */
     public function process_drips() {
+        @set_time_limit(0);
         // Allow CLI, logged-in admin, or a secure key
         $key = $this->input->get('key');
         $is_cli = $this->input->is_cli_request();
@@ -1927,10 +1929,16 @@ class Email extends CI_Controller {
             $profile = $this->db->where('id', $dc->profile_id)->get('influencer_profiles')->row();
             $account_details = $this->db->where('id', $dc->account_id)->get('influencer_accounts')->row();
 
-            if (!$profile || empty($profile->email)) {
+            $recipient_email = ($profile && !empty($profile->email)) ? trim($profile->email) : '';
+            if (empty($recipient_email) && $profile && !empty($profile->contact_info) && filter_var(trim($profile->contact_info), FILTER_VALIDATE_EMAIL)) {
+                $recipient_email = trim($profile->contact_info);
+            }
+
+            if (empty($recipient_email)) {
                 $logs[] = "Failed: Drip ID $drip_id, Creator ID {$dc->influencer_id} has no valid email.";
                 continue;
             }
+            $profile->email = $recipient_email;
 
             // Get sender's primary email account (with brand/system/SMTP fallback for new users)
             $user_id = $this->session->userdata('user_id') ?: $drip->user_id;
