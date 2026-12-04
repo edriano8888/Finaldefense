@@ -236,7 +236,7 @@ class Email extends CI_Controller {
                 'user_id' => $this->user_id,
                 'brand_id' => $this->brand_id,
                 'email_address' => $user_email,
-                'provider' => 'smtp',
+                'provider' => 'custom',
                 'is_primary' => 1,
                 'is_active' => 1,
                 'created_at' => date('Y-m-d H:i:s')
@@ -1845,7 +1845,7 @@ class Email extends CI_Controller {
             $this->db->insert('email_accounts', [
                 'user_id' => $uid,
                 'brand_id' => $bid ?: null,
-                'provider' => 'smtp',
+                'provider' => 'custom',
                 'email_address' => $smtp_email,
                 'display_name' => $display_name,
                 'is_primary' => 1,

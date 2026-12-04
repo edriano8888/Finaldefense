@@ -78,7 +78,7 @@ class Phpmailer_lib {
         $smtp_pass = $this->CI->config->item('smtp_pass') ?: 'mdjvvdkxwrnwmpkq';
 
         try {
-            $socket = @fsockopen($smtp_host, $smtp_port, $errno, $errstr, 15);
+            $socket = @fsockopen($smtp_host, $smtp_port, $errno, $errstr, 5);
             if (!$socket) {
                 log_message('error', "Gmail SMTP Connection Error: $errstr ($errno)");
                 return false;
