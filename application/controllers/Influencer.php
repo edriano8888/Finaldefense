@@ -754,7 +754,19 @@ class Influencer extends Brand_Controller {
                     $update_data['status'] = 'Active';
                 }
 
+                $inf = $this->Influencer_model->get_influencer_by_id($id);
+                $old_stage = ($inf && !empty($inf->pipeline_status)) ? $inf->pipeline_status : 'Previous Stage';
+                $creator_label = $inf ? (!empty($inf->full_name) ? $inf->full_name : (!empty($inf->username) ? '@' . $inf->username : "ID #$id")) : "ID #$id";
+                $emp_id = $this->session->userdata('user_id');
+                $emp_name = $this->session->userdata('name') ?: 'Employee';
+
                 if ($this->Influencer_model->update_influencer($id, $update_data)) {
+                    $this->Activity_log_model->log_activity(
+                        'Pipeline Stage Moved',
+                        "{$emp_name} moved {$creator_label} from {$old_stage} to {$new_stage}",
+                        $emp_id,
+                        $emp_name
+                    );
                     $this->output
                         ->set_content_type('application/json')
                         ->set_output(json_encode(['status' => 'success']));
