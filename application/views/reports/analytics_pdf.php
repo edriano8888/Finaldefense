@@ -170,6 +170,54 @@
                 </div>
             </div>
 
+            <!-- Brands Handled per Influencer -->
+            <div class="print-section mb-8">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-brand-green rounded-full inline-block"></span>
+                        Brands Handled per Influencer
+                    </h2>
+                    <span class="text-[10px] font-bold text-slate-400">Cross-Brand Coverage</span>
+                </div>
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                <th class="p-2.5">Influencer</th>
+                                <th class="p-2.5 text-center">Brands Handled</th>
+                                <th class="p-2.5">Brand Names</th>
+                                <th class="p-2.5 text-center">Collaborations</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <?php if (!empty($multi_brand_influencers)): ?>
+                                <?php foreach ($multi_brand_influencers as $mb): ?>
+                                    <tr>
+                                        <td class="p-2.5">
+                                            <p class="font-bold text-slate-900"><?php echo html_escape($mb->creator_name); ?></p>
+                                            <?php if (!empty($mb->username)): ?>
+                                                <p class="text-[10px] text-slate-500">@<?php echo html_escape($mb->username); ?></p>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="p-2.5 text-center">
+                                            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-extrabold">
+                                                <?php echo (int)$mb->brand_count; ?> <?php echo ((int)$mb->brand_count === 1) ? 'Brand' : 'Brands'; ?>
+                                            </span>
+                                        </td>
+                                        <td class="p-2.5 text-slate-700 font-medium"><?php echo html_escape($mb->brand_names ?: '—'); ?></td>
+                                        <td class="p-2.5 text-center font-bold text-slate-900"><?php echo (int)$mb->collab_count; ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="4" class="p-4 text-center text-slate-400">No multi-brand influencer records found.</td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- Footer & Signoff -->
             <div class="print-section pt-6 border-t border-slate-200 text-xs text-slate-500 flex flex-row justify-between items-center gap-4">
                 <div>

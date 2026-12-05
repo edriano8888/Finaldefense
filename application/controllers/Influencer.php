@@ -368,6 +368,18 @@ class Influencer extends Brand_Controller {
         $data['report_date'] = date('F j, Y');
         $data['report_id'] = 'INS-RPT-' . date('Ym', $month_ts) . '-' . date('His');
 
+        // Multi-brand breakdown: show how many & which brands each influencer handles
+        $this->db->select("p.id as profile_id, COALESCE(NULLIF(TRIM(p.full_name), ''), TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), a.username, 'Creator') as creator_name, a.username, a.platform, COUNT(DISTINCT c.brand_id) as brand_count, COUNT(c.id) as collab_count, GROUP_CONCAT(DISTINCT b.name ORDER BY b.name SEPARATOR ', ') as brand_names");
+        $this->db->from('collaborations c');
+        $this->db->join('influencer_profiles p', 'p.id = c.profile_id', 'inner');
+        $this->db->join('influencer_accounts a', 'a.id = c.account_id', 'left');
+        $this->db->join('brands b', 'b.id = c.brand_id', 'left');
+        $this->db->group_by('p.id');
+        $this->db->order_by('brand_count', 'DESC');
+        $this->db->order_by('collab_count', 'DESC');
+        $this->db->limit(15);
+        $data['multi_brand_influencers'] = $this->db->get()->result();
+
         $this->load->view('reports/analytics_pdf', $data);
     }
 
