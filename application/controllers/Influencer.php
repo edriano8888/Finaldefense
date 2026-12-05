@@ -368,15 +368,16 @@ class Influencer extends Brand_Controller {
         $data['report_date'] = date('F j, Y');
         $data['report_id'] = 'INS-RPT-' . date('Ym', $month_ts) . '-' . date('His');
 
-        // Multi-brand breakdown: show how many & which brands each influencer handles
-        $this->db->select("p.id as profile_id, COALESCE(NULLIF(TRIM(p.full_name), ''), TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), a.username, 'Creator') as creator_name, a.username, a.platform, COUNT(DISTINCT c.brand_id) as brand_count, COUNT(c.id) as collab_count, GROUP_CONCAT(DISTINCT b.name ORDER BY b.name SEPARATOR ', ') as brand_names");
+        // Multi-brand breakdown: show how many & which brands each influencer handles with GMV & Investment
+        $this->db->select("p.id as profile_id, COALESCE(NULLIF(TRIM(p.full_name), ''), TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), a.username, 'Creator') as creator_name, a.username, a.platform, COUNT(DISTINCT c.brand_id) as brand_count, COUNT(c.id) as collab_count, GROUP_CONCAT(DISTINCT b.name ORDER BY b.name SEPARATOR ', ') as brand_names, COALESCE(SUM(COALESCE(c.fee, 0) + COALESCE(c.product_cost, 0)), 0) as total_investment, COALESCE(SUM(COALESCE(s.gmv, 0)), 0) as total_gmv", false);
         $this->db->from('collaborations c');
         $this->db->join('influencer_profiles p', 'p.id = c.profile_id', 'inner');
         $this->db->join('influencer_accounts a', 'a.id = c.account_id', 'left');
+        $this->db->join('influencer_account_stats s', 's.account_id = c.account_id', 'left');
         $this->db->join('brands b', 'b.id = c.brand_id', 'left');
         $this->db->group_by('p.id');
         $this->db->order_by('brand_count', 'DESC');
-        $this->db->order_by('collab_count', 'DESC');
+        $this->db->order_by('total_gmv', 'DESC');
         $this->db->limit(15);
         $data['multi_brand_influencers'] = $this->db->get()->result();
 
@@ -554,12 +555,13 @@ class Influencer extends Brand_Controller {
         $data['report_period_range'] = date('M 1', $month_ts) . ' – ' . date('M t, Y', $month_ts);
         $data['influencer'] = $influencer;
 
-        // Fetch all brands handled by this influencer's profile
+        // Fetch all brands handled by this influencer's profile with per-brand metrics
         $handled_brands = [];
         if (!empty($influencer['profile_id'])) {
-            $handled_brands = $this->db->select('DISTINCT b.name as brand_name', false)
+            $handled_brands = $this->db->select('b.name as brand_name, c.pipeline_status, c.campaign_type, c.product_name, COALESCE(c.fee, 0) as fee, COALESCE(c.product_cost, 0) as product_cost, COALESCE(s.gmv, 0) as gmv', false)
                 ->from('collaborations c')
                 ->join('brands b', 'b.id = c.brand_id', 'inner')
+                ->join('influencer_account_stats s', 's.account_id = c.account_id', 'left')
                 ->where('c.profile_id', (int)$influencer['profile_id'])
                 ->order_by('b.name', 'ASC')
                 ->get()->result();

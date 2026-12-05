@@ -293,6 +293,49 @@
             </div>
         </div>
 
+        <?php if (!empty($handled_brands)): ?>
+        <!-- Cross-Brand Partnership Breakdown -->
+        <div class="p-6 md:p-8 border-b border-slate-100 print-section">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-brand-green rounded-full inline-block"></span>
+                    Brands Handled Breakdown (<?php echo count($handled_brands); ?>)
+                </h2>
+                <span class="text-[10px] font-bold text-slate-400">Per-Brand Performance</span>
+            </div>
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                            <th class="p-2.5">Brand</th>
+                            <th class="p-2.5">Stage</th>
+                            <th class="p-2.5">Product</th>
+                            <th class="p-2.5 text-right">Investment</th>
+                            <th class="p-2.5 text-right">GMV ($)</th>
+                            <th class="p-2.5 text-center">ROI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <?php foreach ($handled_brands as $hb):
+                            $hb_inv = (float)($hb->fee ?? 0) + (float)($hb->product_cost ?? 0);
+                            $hb_gmv = (float)($hb->gmv ?? 0);
+                            $hb_roi = $hb_inv > 0 ? round($hb_gmv / $hb_inv, 1) : 0;
+                        ?>
+                            <tr>
+                                <td class="p-2.5 font-bold text-slate-900"><?php echo htmlspecialchars($hb->brand_name); ?></td>
+                                <td class="p-2.5 text-slate-600 font-semibold"><?php echo htmlspecialchars($hb->pipeline_status ?: 'Active'); ?></td>
+                                <td class="p-2.5 text-slate-600"><?php echo htmlspecialchars($hb->product_name ?: '—'); ?></td>
+                                <td class="p-2.5 text-right text-slate-700 font-semibold">$<?php echo number_format($hb_inv, 2); ?></td>
+                                <td class="p-2.5 text-right font-black text-slate-900">$<?php echo number_format($hb_gmv, 2); ?></td>
+                                <td class="p-2.5 text-center font-bold text-emerald-600"><?php echo number_format($hb_roi, 1); ?>x</td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- Qualitative Assessment & Sign-off -->
         <div class="p-6 md:p-8 bg-slate-50 border-b border-slate-100 print-section">
             <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Executive Authorization & Sign-off</h3>

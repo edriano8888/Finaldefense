@@ -184,14 +184,20 @@
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
                                 <th class="p-2.5">Influencer</th>
-                                <th class="p-2.5 text-center">Brands Handled</th>
+                                <th class="p-2.5 text-center">Brands</th>
                                 <th class="p-2.5">Brand Names</th>
-                                <th class="p-2.5 text-center">Collaborations</th>
+                                <th class="p-2.5 text-right">Investment</th>
+                                <th class="p-2.5 text-right">Total GMV</th>
+                                <th class="p-2.5 text-center">ROI</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             <?php if (!empty($multi_brand_influencers)): ?>
-                                <?php foreach ($multi_brand_influencers as $mb): ?>
+                                <?php foreach ($multi_brand_influencers as $mb):
+                                    $mb_inv = (float)($mb->total_investment ?? 0);
+                                    $mb_gmv = (float)($mb->total_gmv ?? 0);
+                                    $mb_roi = $mb_inv > 0 ? round($mb_gmv / $mb_inv, 1) : 0;
+                                ?>
                                     <tr>
                                         <td class="p-2.5">
                                             <p class="font-bold text-slate-900"><?php echo html_escape($mb->creator_name); ?></p>
@@ -205,12 +211,14 @@
                                             </span>
                                         </td>
                                         <td class="p-2.5 text-slate-700 font-medium"><?php echo html_escape($mb->brand_names ?: '—'); ?></td>
-                                        <td class="p-2.5 text-center font-bold text-slate-900"><?php echo (int)$mb->collab_count; ?></td>
+                                        <td class="p-2.5 text-right font-semibold text-slate-700">$<?php echo number_format($mb_inv, 2); ?></td>
+                                        <td class="p-2.5 text-right font-black text-slate-900">$<?php echo number_format($mb_gmv, 2); ?></td>
+                                        <td class="p-2.5 text-center font-bold text-emerald-600"><?php echo number_format($mb_roi, 1); ?>x</td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="4" class="p-4 text-center text-slate-400">No multi-brand influencer records found.</td>
+                                    <td colspan="6" class="p-4 text-center text-slate-400">No multi-brand influencer records found.</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
