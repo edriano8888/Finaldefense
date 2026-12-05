@@ -1032,6 +1032,24 @@ Best,
                 const movedInfluencer = pipeline[sourceStage].find(inf => inf.id == id);
                 if (!movedInfluencer) return;
 
+                // Required task check before advancing to next stage
+                const stageTasks = {
+                    'In-Transit': 'Task Required: Confirm that the order has been created and shipped before moving to In-Transit.',
+                    'Delivered': 'Task Required: Confirm that the package has been delivered to the creator.',
+                    'Posted': 'Task Required: Confirm that the creator has posted the required deliverables.',
+                    'Campaign Completed': 'Task Required: Confirm all deliverables and metrics are verified to complete this campaign.'
+                };
+                if (stageTasks[targetStage]) {
+                    if (targetStage === 'In-Transit' && !movedInfluencer.order_number) {
+                        const orderNo = window.prompt('Enter Order Number before moving to In-Transit (required):', '');
+                        if (!orderNo || !orderNo.trim()) return;
+                        movedInfluencer.order_number = orderNo.trim();
+                        await handleUpdateInfluencer(id, { order_number: orderNo.trim() });
+                    } else if (!window.confirm(stageTasks[targetStage])) {
+                        return;
+                    }
+                }
+
                 const newPipeline = { ...pipeline };
                 newPipeline[sourceStage] = newPipeline[sourceStage].filter(inf => inf.id != id);
                 newPipeline[targetStage] = [...newPipeline[targetStage], { ...movedInfluencer, pipeline_status: targetStage }];
