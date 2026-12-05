@@ -41,10 +41,14 @@
             <span class="text-xs font-semibold text-slate-500">Analytics Executive Report (PDF Ready)</span>
         </div>
         <div class="flex items-center gap-3">
-            <button onclick="renderCleanPDF('reportContainer', 'Instroom_Analytics_Report_<?php echo date('Ymd'); ?>.pdf', true, this)" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer">
+            <form method="GET" action="<?php echo base_url('influencer/export_analytics_pdf'); ?>" class="flex items-center gap-2">
+                <label class="text-[11px] font-bold text-slate-600">Report Month:</label>
+                <input type="month" name="month" value="<?php echo html_escape($report_month ?? date('Y-m')); ?>" onchange="this.form.submit()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-green">
+            </form>
+            <button onclick="renderCleanPDF('reportContainer', 'Instroom_Employee_Report_<?php echo html_escape($report_month ?? date('Y-m')); ?>.pdf', true, this)" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer">
                 <i class="fas fa-print"></i> Print Clean PDF
             </button>
-            <button onclick="renderCleanPDF('reportContainer', 'Instroom_Analytics_Report_<?php echo date('Ymd'); ?>.pdf', false, this)" class="px-5 py-2.5 bg-brand-green hover:bg-brand-deep text-white rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 shadow-md shadow-green-200 cursor-pointer">
+            <button onclick="renderCleanPDF('reportContainer', 'Instroom_Employee_Report_<?php echo html_escape($report_month ?? date('Y-m')); ?>.pdf', false, this)" class="px-5 py-2.5 bg-brand-green hover:bg-brand-deep text-white rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 shadow-md shadow-green-200 cursor-pointer">
                 <i class="fas fa-file-pdf text-sm"></i> Download Executive PDF
             </button>
         </div>
@@ -66,8 +70,9 @@
                     </div>
                 </div>
                 <div class="text-right">
-                    <span class="inline-block px-3 py-1 bg-white/15 backdrop-blur-md border border-white/25 text-white rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1">Executive Analytics Report</span>
-                    <p class="text-[11px] text-emerald-100 font-medium">Generated: <?php echo $report_date; ?></p>
+                    <span class="inline-block px-3 py-1 bg-white/15 backdrop-blur-md border border-white/25 text-white rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1">Monthly Performance Report</span>
+                    <p class="text-xs text-white font-bold">Period: <?php echo html_escape($report_month_label ?? date('F Y')); ?> (<?php echo html_escape($report_period_range ?? date('M 1 – M t, Y')); ?>)</p>
+                    <p class="text-[11px] text-emerald-100 font-medium">Date Generated: <?php echo html_escape($report_date); ?></p>
                 </div>
             </div>
 

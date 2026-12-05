@@ -357,8 +357,16 @@ class Influencer extends Brand_Controller {
         $active_brand_id = (int)$this->session->userdata('brand_id');
         $active_brand = $active_brand_id ? $this->Brand_model->get_brand($active_brand_id) : null;
         $data['active_brand_name'] = $active_brand ? $active_brand->name : 'Client Brand';
+        $selected_month = $this->input->get('month');
+        if (!preg_match('/^\d{4}-\d{2}$/', (string)$selected_month)) {
+            $selected_month = date('Y-m');
+        }
+        $month_ts = strtotime($selected_month . '-01');
+        $data['report_month'] = $selected_month;
+        $data['report_month_label'] = date('F Y', $month_ts);
+        $data['report_period_range'] = date('M 1', $month_ts) . ' – ' . date('M t, Y', $month_ts);
         $data['report_date'] = date('F j, Y');
-        $data['report_id'] = 'INS-RPT-' . date('Ymd-His');
+        $data['report_id'] = 'INS-RPT-' . date('Ym', $month_ts) . '-' . date('His');
 
         $this->load->view('reports/analytics_pdf', $data);
     }
