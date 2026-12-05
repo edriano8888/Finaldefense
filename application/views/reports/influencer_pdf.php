@@ -35,16 +35,21 @@
     <!-- Top Action Toolbar (Hidden during PDF render / Print) -->
     <div class="no-print standalone-toolbar max-w-[794px] mx-auto mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-md border border-slate-200">
         <div class="flex items-center gap-3">
-            <a href="<?php echo base_url('manager/reports'); ?>" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
-                <i class="fas fa-arrow-left"></i> Back to Reports Center
+            <?php $back_url = ($this->session->userdata('role') === 'manager') ? base_url('manager/reports') : base_url('influencer'); ?>
+            <a href="<?php echo $back_url; ?>" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                <i class="fas fa-arrow-left"></i> Back
             </a>
-            <span class="text-xs font-semibold text-slate-500">Executive Influencer Audit Dossier (Clean PDF Ready)</span>
+            <span class="text-xs font-semibold text-slate-500">Creator Audit Report (<?php echo html_escape($report_month_label ?? date('F Y')); ?>)</span>
         </div>
         <div class="flex items-center gap-3">
-            <button onclick="renderCleanPDF('reportContainer', 'Enterprise_Creator_Audit_<?php echo urlencode(!empty($influencer['username']) ? $influencer['username'] : 'creator'); ?>_<?php echo date('Ymd'); ?>.pdf', true, this)" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer">
+            <form method="GET" action="<?php echo base_url('influencer/export_influencer_pdf/' . (int)($influencer['id'] ?? 0)); ?>" class="flex items-center gap-2">
+                <label class="text-[11px] font-bold text-slate-600">Month:</label>
+                <input type="month" name="month" value="<?php echo html_escape($report_month ?? date('Y-m')); ?>" onchange="this.form.submit()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-green">
+            </form>
+            <button onclick="renderCleanPDF('reportContainer', 'Creator_Report_<?php echo urlencode(!empty($influencer['username']) ? $influencer['username'] : 'creator'); ?>_<?php echo html_escape($report_month ?? date('Y-m')); ?>.pdf', true, this)" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer">
                 <i class="fas fa-print"></i> Print Clean PDF
             </button>
-            <button onclick="renderCleanPDF('reportContainer', 'Enterprise_Creator_Audit_<?php echo urlencode(!empty($influencer['username']) ? $influencer['username'] : 'creator'); ?>_<?php echo date('Ymd'); ?>.pdf', false, this)" class="px-5 py-2.5 bg-brand-green hover:bg-brand-deep text-white rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 shadow-md shadow-green-200 cursor-pointer">
+            <button onclick="renderCleanPDF('reportContainer', 'Creator_Report_<?php echo urlencode(!empty($influencer['username']) ? $influencer['username'] : 'creator'); ?>_<?php echo html_escape($report_month ?? date('Y-m')); ?>.pdf', false, this)" class="px-5 py-2.5 bg-brand-green hover:bg-brand-deep text-white rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 shadow-md shadow-green-200 cursor-pointer">
                 <i class="fas fa-file-pdf text-sm"></i> Download Executive PDF
             </button>
         </div>

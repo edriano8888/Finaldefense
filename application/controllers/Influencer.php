@@ -544,6 +544,14 @@ class Influencer extends Brand_Controller {
             return;
         }
 
+        $selected_month = $this->input->get('month');
+        if (!preg_match('/^\d{4}-\d{2}$/', (string)$selected_month)) {
+            $selected_month = date('Y-m');
+        }
+        $month_ts = strtotime($selected_month . '-01');
+        $data['report_month'] = $selected_month;
+        $data['report_month_label'] = date('F Y', $month_ts);
+        $data['report_period_range'] = date('M 1', $month_ts) . ' – ' . date('M t, Y', $month_ts);
         $data['influencer'] = $influencer;
         $data['report_date'] = date('F d, Y');
         $data['report_id'] = 'INF-RPT-' . date('Ymd-') . sprintf('%04d', $id);
