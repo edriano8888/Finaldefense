@@ -178,7 +178,221 @@
             return <i className="fab fa-instagram text-pink-600"></i>;
         };
 
-        const ProfileModal = ({ influencer, onClose, onUpdate }) => {
+        const STAGE_TASK_CHECKLISTS = {
+            'For Order Creation': {
+                subtitle: 'Confirm creator readiness and campaign brief before order setup.',
+                tasks: [
+                    'Verify creator shipping address and contact details',
+                    'Confirm assigned product and campaign deliverables'
+                ],
+                fields: [
+                    { key: 'product_name', label: 'Product Name', placeholder: 'e.g. Summer Skincare Kit' },
+                    { key: 'shipping_address', label: 'Shipping Address', placeholder: 'Complete delivery address' }
+                ]
+            },
+            'In-Transit': {
+                subtitle: 'Record order details and confirm shipment before moving to In-Transit.',
+                tasks: [
+                    'Order created and Order Number verified',
+                    'Shipment dispatched and tracking details logged',
+                    'Creator notified of outgoing shipment'
+                ],
+                fields: [
+                    { key: 'order_number', label: 'Order Number', placeholder: 'e.g. ORD-1042', required: true },
+                    { key: 'tracking_link', label: 'Tracking Link / Courier Ref', placeholder: 'https://...' },
+                    { key: 'product_name', label: 'Product Name', placeholder: 'Product shipped' }
+                ]
+            },
+            'Delivered': {
+                subtitle: 'Confirm package arrival and content timeline with the creator.',
+                tasks: [
+                    'Courier status confirmed Delivered to creator',
+                    'Creator acknowledged receipt of product',
+                    'Content posting schedule confirmed'
+                ],
+                fields: [
+                    { key: 'tracking_link', label: 'Tracking Link', placeholder: 'https://...' },
+                    { key: 'notes', label: 'Delivery Notes', placeholder: 'Confirmed received on...' }
+                ]
+            },
+            'Posted': {
+                subtitle: 'Verify live content links, tags, and campaign compliance.',
+                tasks: [
+                    'Creator content is live on target platform',
+                    'Brand mentions, hashtags, and links verified',
+                    'Deliverables match campaign brief'
+                ],
+                fields: [
+                    { key: 'deliverables', label: 'Deliverables Posted', placeholder: 'e.g. 1x TikTok Video, 2x IG Stories' },
+                    { key: 'affiliate_link', label: 'Live Post / Affiliate Link', placeholder: 'https://...' },
+                    { key: 'avg_video_views', label: 'Initial Video Views', type: 'number', placeholder: '0' }
+                ]
+            },
+            'Campaign Completed': {
+                subtitle: 'Complete final performance audit before closing the campaign.',
+                tasks: [
+                    'All agreed deliverables verified and archived',
+                    'Final engagement, views, and GMV metrics updated',
+                    'Creator cleared for Ambassador retention & reporting'
+                ],
+                fields: [
+                    { key: 'gmv', label: 'Attributed GMV ($)', type: 'number', placeholder: '0.00' },
+                    { key: 'notes', label: 'Final Campaign Audit Notes', placeholder: 'Summary of campaign outcome...' }
+                ]
+            }
+        };
+
+        const StageChecklistModal = ({ pendingMove, onCancel, onConfirm }) => {
+            const [checkedTasks, setCheckedTasks] = useState({});
+            const [fieldValues, setFieldValues] = useState({});
+            const [submitting, setSubmitting] = useState(false);
+
+            useEffect(() => {
+                if (pendingMove && pendingMove.influencer) {
+                    setCheckedTasks({});
+                    const initial = {};
+                    const cfg = STAGE_TASK_CHECKLISTS[pendingMove.targetStage];
+                    if (cfg && cfg.fields) {
+                        cfg.fields.forEach(f => {
+                            initial[f.key] = pendingMove.influencer[f.key] ?? '';
+                        });
+                    }
+                    setFieldValues(initial);
+                    setSubmitting(false);
+                }
+            }, [pendingMove]);
+
+            if (!pendingMove) return null;
+
+            const { influencer, sourceStage, targetStage } = pendingMove;
+            const cfg = STAGE_TASK_CHECKLISTS[targetStage] || { subtitle: 'Confirm completion before proceeding.', tasks: ['Confirm stage requirements met'], fields: [] };
+            const totalTasks = cfg.tasks.length;
+            const completedCount = cfg.tasks.filter((_, idx) => !!checkedTasks[idx]).length;
+            const allTasksChecked = completedCount === totalTasks;
+            const missingRequired = (cfg.fields || []).some(f => f.required && !String(fieldValues[f.key] || '').trim());
+            const canSubmit = allTasksChecked && !missingRequired && !submitting;
+
+            const toggleTask = (idx) => {
+                setCheckedTasks(prev => ({ ...prev, [idx]: !prev[idx] }));
+            };
+
+            const handleSubmit = async () => {
+                if (!canSubmit) return;
+                setSubmitting(true);
+                await onConfirm(influencer.id, sourceStage, targetStage, fieldValues);
+                setSubmitting(false);
+            };
+
+            return (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm animate-fade-in" onClick={onCancel}>
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
+                        {/* Modal Header */}
+                        <div className="bg-gradient-to-r from-[#0A2E1C] via-[#0F6B3E] to-[#1FAE5B] px-6 py-5 text-white">
+                            <div className="flex items-start justify-between gap-4">
+                                <div>
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                                        <i className="fas fa-tasks"></i> Pre-Step Task Verification
+                                    </span>
+                                    <h3 className="text-lg font-extrabold tracking-tight leading-snug">
+                                        {influencer.full_name || influencer.username || 'Creator'}
+                                    </h3>
+                                    <p className="text-xs text-emerald-100 mt-0.5">{cfg.subtitle}</p>
+                                </div>
+                                <button onClick={onCancel} className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors shrink-0">
+                                    <i className="fas fa-times text-sm"></i>
+                                </button>
+                            </div>
+
+                            {/* Stage Progression Pill */}
+                            <div className="mt-4 flex items-center gap-2 bg-black/20 rounded-xl px-3.5 py-2 text-xs font-bold">
+                                <span className="text-emerald-200 truncate">{sourceStage}</span>
+                                <i className="fas fa-arrow-right text-white/70 text-[10px]"></i>
+                                <span className="px-2.5 py-0.5 rounded-lg bg-white text-[#0F6B3E] font-extrabold truncate">{targetStage}</span>
+                            </div>
+                        </div>
+
+                        {/* Modal Body */}
+                        <div className="p-6 overflow-y-auto custom-scrollbar space-y-5">
+                            {/* Task Checklist Progress */}
+                            <div>
+                                <div className="flex items-center justify-between mb-2">
+                                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">Required Tasks Checklist</span>
+                                    <span className={`text-xs font-bold ${allTasksChecked ? 'text-emerald-600' : 'text-slate-500'}`}>
+                                        {completedCount} / {totalTasks} Completed
+                                    </span>
+                                </div>
+                                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+                                    <div className="h-full bg-emerald-500 transition-all duration-300" style={{ width: `${totalTasks ? (completedCount / totalTasks) * 100 : 0}%` }}></div>
+                                </div>
+                                <div className="space-y-2">
+                                    {cfg.tasks.map((taskText, idx) => {
+                                        const isChecked = !!checkedTasks[idx];
+                                        return (
+                                            <label
+                                                key={idx}
+                                                onClick={() => toggleTask(idx)}
+                                                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none ${isChecked ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950' : 'bg-slate-50/60 border-slate-200 hover:border-slate-300 text-slate-700'}`}
+                                            >
+                                                <div className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${isChecked ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300'}`}>
+                                                    {isChecked && <i className="fas fa-check text-[10px]"></i>}
+                                                </div>
+                                                <span className="text-xs font-semibold leading-relaxed">{taskText}</span>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Stage Fields */}
+                            {cfg.fields && cfg.fields.length > 0 && (
+                                <div className="pt-2 border-t border-slate-100 space-y-3">
+                                    <p className="text-xs font-extrabold uppercase tracking-wider text-slate-700">Stage Details &amp; Verification</p>
+                                    {cfg.fields.map(f => (
+                                        <div key={f.key}>
+                                            <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                                                {f.label} {f.required && <span className="text-red-500">*</span>}
+                                            </label>
+                                            <input
+                                                type={f.type || 'text'}
+                                                value={fieldValues[f.key] ?? ''}
+                                                onChange={e => setFieldValues(prev => ({ ...prev, [f.key]: e.target.value }))}
+                                                placeholder={f.placeholder || ''}
+                                                className="w-full px-3.5 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Modal Footer */}
+                        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={onCancel}
+                                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleSubmit}
+                                disabled={!canSubmit}
+                                className="px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#0F6B3E] to-[#1FAE5B] shadow-sm hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+                            >
+                                {submitting ? (
+                                    <><i className="fas fa-spinner fa-spin"></i> Saving...</>
+                                ) : (
+                                    <><i className="fas fa-check-circle"></i> Complete Tasks &amp; Proceed</>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ProfileModal = ({ influencer, onClose, onUpdate, onRequestStageChange }) => {
             const [activeTab, setActiveTab] = useState('basic');
             const [noteContent, setNoteContent] = useState(influencer?.notes || '');
             const [editingField, setEditingField] = useState(null);
@@ -326,6 +540,12 @@
 
             const handleStatusChange = async (e) => {
                 const newStatus = e.target.value;
+                const currentStage = influencer.pipeline_status || 'For Order Creation';
+                if (newStatus === currentStage) return;
+                if (onRequestStageChange) {
+                    onRequestStageChange(influencer, currentStage, newStatus);
+                    return;
+                }
                 setSaving(true);
                 await onUpdate(influencer.id, { pipeline_status: newStatus });
                 setSaving(false);
@@ -410,12 +630,12 @@
             };
 
             return (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
-                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+                    <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
                         
                         {/* Header Section */}
-                        <div className="p-6 pb-0">
-                            <div className="flex justify-between items-start mb-6">
+                        <div className="p-6 pb-0 bg-gradient-to-b from-slate-50/80 to-white">
+                            <div className="flex justify-between items-start mb-4">
                                 <div className="flex gap-4">
                                     {/* Avatar */}
                                     <div className="relative">
@@ -492,6 +712,28 @@
                                 <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
                                     <i className="fas fa-times text-xl"></i>
                                 </button>
+                            </div>
+
+                            {/* Closed Collaboration Stage Progress Stepper */}
+                            <div className="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+                                {Object.keys(STAGE_CONFIG).map((st, idx, arr) => {
+                                    const currentIdx = arr.indexOf(influencer.pipeline_status || 'For Order Creation');
+                                    const isDone = idx < currentIdx;
+                                    const isCurrent = idx === currentIdx;
+                                    return (
+                                        <div key={st} className="flex items-center gap-1.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => { if (!isCurrent && onRequestStageChange) onRequestStageChange(influencer, influencer.pipeline_status || 'For Order Creation', st); }}
+                                                className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold flex items-center gap-1.5 border transition-all ${isCurrent ? 'bg-[#0F6B3E] text-white border-[#0F6B3E] shadow-xs' : isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-50 text-slate-400 border-slate-200 hover:border-slate-300 hover:text-slate-600'}`}
+                                            >
+                                                <i className={`fas ${isDone ? 'fa-check-circle text-emerald-600' : STAGE_CONFIG[st].icon} text-[9px]`}></i>
+                                                <span>{st}</span>
+                                            </button>
+                                            {idx < arr.length - 1 && <i className="fas fa-chevron-right text-[8px] text-slate-300"></i>}
+                                        </div>
+                                    );
+                                })}
                             </div>
 
                             {/* Tabs */}
@@ -990,6 +1232,7 @@ Best,
             const [loading, setLoading] = useState(true);
             const [search, setSearch] = useState('');
             const [selectedInfluencer, setSelectedInfluencer] = useState(null);
+            const [pendingStageMove, setPendingStageMove] = useState(null);
             const [toasts, setToasts] = useState([]);
 
             const addToast = (message, type = 'info') => {
@@ -1021,43 +1264,36 @@ Best,
                 e.dataTransfer.dropEffect = "move";
             };
 
-            const handleDrop = async (e, targetStage) => {
-                e.preventDefault();
-                const id = e.dataTransfer.getData("text/plain");
-                const sourceStage = e.dataTransfer.getData("sourceStage");
-
-                if (!id || sourceStage === targetStage) return;
-
-                // Optimistic Update
-                const movedInfluencer = pipeline[sourceStage].find(inf => inf.id == id);
+            const confirmStageMove = async (id, sourceStage, targetStage, fieldValues = {}) => {
+                const movedInfluencer = (pipeline[sourceStage] || []).find(inf => inf.id == id) || selectedInfluencer;
                 if (!movedInfluencer) return;
 
-                // Required task check before advancing to next stage
-                const stageTasks = {
-                    'In-Transit': 'Task Required: Confirm that the order has been created and shipped before moving to In-Transit.',
-                    'Delivered': 'Task Required: Confirm that the package has been delivered to the creator.',
-                    'Posted': 'Task Required: Confirm that the creator has posted the required deliverables.',
-                    'Campaign Completed': 'Task Required: Confirm all deliverables and metrics are verified to complete this campaign.'
-                };
-                if (stageTasks[targetStage]) {
-                    if (targetStage === 'In-Transit' && !movedInfluencer.order_number) {
-                        const orderNo = window.prompt('Enter Order Number before moving to In-Transit (required):', '');
-                        if (!orderNo || !orderNo.trim()) return;
-                        movedInfluencer.order_number = orderNo.trim();
-                        await handleUpdateInfluencer(id, { order_number: orderNo.trim() });
-                    } else if (!window.confirm(stageTasks[targetStage])) {
-                        return;
+                // Clean only non-empty/updated fields to persist before stage move
+                const updatePayload = {};
+                Object.keys(fieldValues || {}).forEach(k => {
+                    if (fieldValues[k] !== undefined && fieldValues[k] !== null && String(fieldValues[k]) !== String(movedInfluencer[k] ?? '')) {
+                        updatePayload[k] = fieldValues[k];
                     }
-                }
+                });
 
-                const newPipeline = { ...pipeline };
-                newPipeline[sourceStage] = newPipeline[sourceStage].filter(inf => inf.id != id);
-                newPipeline[targetStage] = [...newPipeline[targetStage], { ...movedInfluencer, pipeline_status: targetStage }];
-                
-                setPipeline(newPipeline);
+                const updatedCard = { ...movedInfluencer, ...updatePayload, pipeline_status: targetStage };
+                setPipeline(prev => {
+                    const next = { ...prev };
+                    next[sourceStage] = (next[sourceStage] || []).filter(inf => inf.id != id);
+                    next[targetStage] = [...(next[targetStage] || []), updatedCard];
+                    return next;
+                });
+                setSelectedInfluencer(prev => (prev && prev.id == id) ? updatedCard : prev);
+                setPendingStageMove(null);
 
-                // API Call
                 try {
+                    if (Object.keys(updatePayload).length > 0) {
+                        const detailForm = new FormData();
+                        detailForm.append('id', id);
+                        Object.keys(updatePayload).forEach(key => detailForm.append(key, updatePayload[key]));
+                        await axios.post('<?php echo base_url("influencer/update_detail_ajax"); ?>', detailForm);
+                    }
+
                     const formData = new FormData();
                     formData.append('id', id);
                     formData.append('stage', targetStage);
@@ -1066,12 +1302,31 @@ Best,
                     if (response.data.status !== 'success') {
                         throw new Error(response.data.message || 'Unknown server error');
                     }
+                    addToast(`Tasks completed — moved to ${targetStage}`, 'success');
+                    fetchData();
                 } catch (error) {
                     console.error('Error updating stage:', error);
-                    // Revert on error - simplified for now, ideally revert state
-                    alert('Failed to update stage: ' + (error.message || error));
+                    addToast('Failed to update stage: ' + (error.message || error), 'error');
                     fetchData();
                 }
+            };
+
+            const handleDrop = async (e, targetStage) => {
+                e.preventDefault();
+                const id = e.dataTransfer.getData("text/plain");
+                const sourceStage = e.dataTransfer.getData("sourceStage");
+
+                if (!id || sourceStage === targetStage) return;
+
+                const movedInfluencer = pipeline[sourceStage].find(inf => inf.id == id);
+                if (!movedInfluencer) return;
+
+                // Open the professional Task Verification Checklist Modal before proceeding
+                setPendingStageMove({
+                    influencer: movedInfluencer,
+                    sourceStage,
+                    targetStage
+                });
             };
 
             const filteredPipeline = () => {
@@ -1101,7 +1356,7 @@ Best,
                         // Refresh data to ensure consistency
                         fetchData();
                         // Update selected influencer local state to show changes immediately
-                        setSelectedInfluencer(prev => ({ ...prev, ...data }));
+                        setSelectedInfluencer(prev => prev ? ({ ...prev, ...data }) : null);
                         addToast('Influencer updated successfully', 'success');
                         return true;
                     } else {
@@ -1176,6 +1431,14 @@ Best,
                         influencer={selectedInfluencer} 
                         onClose={() => setSelectedInfluencer(null)} 
                         onUpdate={handleUpdateInfluencer}
+                        onRequestStageChange={(inf, src, tgt) => setPendingStageMove({ influencer: inf, sourceStage: src, targetStage: tgt })}
+                    />
+
+                    {/* Professional Stage Advancement Task Checklist Modal */}
+                    <StageChecklistModal
+                        pendingMove={pendingStageMove}
+                        onCancel={() => setPendingStageMove(null)}
+                        onConfirm={confirmStageMove}
                     />
                 </div>
             );
