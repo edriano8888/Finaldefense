@@ -128,18 +128,16 @@
         }
 
         function initBulkSelection() {
-            const selectAll = document.getElementById('select-all');
-            if (selectAll) {
-                selectAll.addEventListener('change', function() {
+            document.addEventListener('change', function(e) {
+                if (e.target && e.target.id === 'select-all') {
                     const cbs = getRowCheckboxes(true);
                     cbs.forEach(cb => {
-                        cb.checked = selectAll.checked;
+                        cb.checked = e.target.checked;
                     });
                     updateBulkControls();
-                });
-            }
-            document.querySelectorAll('input.row-checkbox').forEach(cb => {
-                cb.addEventListener('change', updateBulkControls);
+                } else if (e.target && e.target.classList && e.target.classList.contains('row-checkbox')) {
+                    updateBulkControls();
+                }
             });
             updateBulkControls();
         }
