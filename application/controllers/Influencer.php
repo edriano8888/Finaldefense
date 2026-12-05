@@ -763,9 +763,10 @@ class Influencer extends Brand_Controller {
                 $emp_name = $this->session->userdata('name') ?: 'Employee';
 
                 if ($this->Influencer_model->update_influencer($id, $update_data)) {
+                    $moved_at = date('M j, Y g:i a');
                     $this->Activity_log_model->log_activity(
                         'Pipeline Stage Moved',
-                        "{$emp_name} moved {$creator_label} from {$old_stage} to {$new_stage}",
+                        "{$emp_name} moved {$creator_label} from {$old_stage} to {$new_stage} on {$moved_at}",
                         $emp_id,
                         $emp_name
                     );
