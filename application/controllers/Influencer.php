@@ -553,6 +553,18 @@ class Influencer extends Brand_Controller {
         $data['report_month_label'] = date('F Y', $month_ts);
         $data['report_period_range'] = date('M 1', $month_ts) . ' – ' . date('M t, Y', $month_ts);
         $data['influencer'] = $influencer;
+
+        // Fetch all brands handled by this influencer's profile
+        $handled_brands = [];
+        if (!empty($influencer['profile_id'])) {
+            $handled_brands = $this->db->select('DISTINCT b.name as brand_name', false)
+                ->from('collaborations c')
+                ->join('brands b', 'b.id = c.brand_id', 'inner')
+                ->where('c.profile_id', (int)$influencer['profile_id'])
+                ->order_by('b.name', 'ASC')
+                ->get()->result();
+        }
+        $data['handled_brands'] = $handled_brands;
         $data['report_date'] = date('F d, Y');
         $data['report_id'] = 'INF-RPT-' . date('Ymd-') . sprintf('%04d', $id);
         $data['user_name'] = $this->session->userdata('name') ?: 'User';

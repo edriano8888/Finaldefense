@@ -133,9 +133,13 @@
                     </div>
                 </div>
 
-                <div class="bg-white/10 backdrop-blur-md p-3.5 rounded-xl border border-white/20 text-right shrink-0">
+                <div class="bg-white/10 backdrop-blur-md p-3.5 rounded-xl border border-white/20 text-right shrink-0 max-w-[230px]">
                     <p class="text-[9px] font-extrabold uppercase text-emerald-200 tracking-wider">Managing Brand</p>
                     <p class="text-xs font-bold text-white"><?php echo htmlspecialchars(!empty($influencer['brand_name']) ? $influencer['brand_name'] : 'Instroom Enterprise'); ?></p>
+                    <?php if (!empty($handled_brands)): ?>
+                        <?php $bnames = array_map(function($b) { return $b->brand_name; }, $handled_brands); ?>
+                        <p class="text-[10px] text-emerald-200 font-bold mt-1">Brands Handled (<?php echo count($bnames); ?>): <span class="text-white font-semibold"><?php echo htmlspecialchars(implode(', ', $bnames)); ?></span></p>
+                    <?php endif; ?>
                     <p class="text-[10px] text-emerald-100 mt-0.5"><i class="fas fa-user-check text-[9px] mr-1"></i> Account Mgr: <?php echo htmlspecialchars(!empty($influencer['sourced_by_name']) ? $influencer['sourced_by_name'] : ($user_name ?? 'Senior Strategist')); ?></p>
                 </div>
             </div>
