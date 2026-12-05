@@ -319,7 +319,7 @@ class Influencer_model extends CI_Model {
         $this->db->select('
             COUNT(*) as total_influencers,
             COALESCE(SUM(s.gmv), 0) as sales_amount,
-            COALESCE(SUM(c.product_cost), 0) as product_expenditure,
+            COALESCE(SUM(COALESCE(c.product_cost, 0) + COALESCE(c.fee, 0)), 0) as product_expenditure,
             COALESCE(SUM(s.avg_video_views), 0) as total_views,
             COALESCE(SUM(COALESCE(s.followers,0) * (COALESCE(s.eng_rate,0) / 100)), 0) as total_engagements,
             COALESCE(AVG(s.eng_rate), 0) as avg_eng_rate
@@ -1230,7 +1230,9 @@ class Influencer_model extends CI_Model {
 
         $gmv = (float)($stats->gmv ?? $amb->gmv_generated ?? 0.00);
         $fee = (float)($collab->fee ?? 0.00);
-        $contract_val = $fee > 0 ? $fee : (float)($stats->est_post_rate ?? 5000.00);
+        $prod_cost = (float)($collab->product_cost ?? 0.00);
+        $total_invested = $fee + $prod_cost;
+        $contract_val = $total_invested > 0 ? $total_invested : (float)($stats->est_post_rate ?? 5000.00);
 
         return (object)[
             'collaboration_id' => $collab->id,
