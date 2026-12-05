@@ -127,6 +127,14 @@
             }
         }
 
+        function toggleSelectAll(el) {
+            const cbs = getRowCheckboxes(true);
+            cbs.forEach(cb => {
+                cb.checked = !!el.checked;
+            });
+            updateBulkControls();
+        }
+
         function initBulkSelection() {
             document.addEventListener('change', function(e) {
                 if (e.target && e.target.id === 'select-all') {
@@ -548,7 +556,7 @@
                                     <tr class="bg-gray-50/50 border-b border-gray-100">
                                         <th class="p-6 w-10 text-center">
                                             <div class="flex items-center justify-center">
-                                                <input id="select-all" type="checkbox" class="w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green cursor-pointer transition-all">
+                                                <input id="select-all" type="checkbox" onchange="toggleSelectAll(this)" class="w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green cursor-pointer transition-all">
                                             </div>
                                         </th>
                                         <th class="px-6 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Creator</th>
@@ -564,7 +572,7 @@
                                         <tr class="group hover:bg-gray-50/50 transition-all duration-300">
                                             <td class="p-6 text-center">
                                                 <div class="flex items-center justify-center">
-                                                    <input type="checkbox" class="row-checkbox w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green cursor-pointer transition-all" data-index="<?php echo (int)$index; ?>">
+                                                    <input type="checkbox" onchange="updateBulkControls()" class="row-checkbox w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green cursor-pointer transition-all" data-index="<?php echo (int)$index; ?>">
                                                 </div>
                                             </td>
                                             <td class="px-6 py-6">
