@@ -324,7 +324,7 @@
                             $hb_eng = (float)($hb->eng_rate ?? 0);
 
                             $start_ts = !empty($hb->created_at) ? strtotime($hb->created_at) : time();
-                            $end_ts = !empty($hb->updated_at) ? strtotime($hb->updated_at) : time();
+                            $end_ts = !empty($hb->date_reviewed) ? strtotime($hb->date_reviewed) : time();
                             $days = max(0, (int)floor(($end_ts - $start_ts) / 86400));
                             $speed_label = ($days === 0) ? 'Same Day' : ($days . ($days === 1 ? ' day' : ' days'));
                             $speed_tag = ($days <= 3) ? 'Fast' : (($days <= 7) ? 'On-Time' : 'Standard');
