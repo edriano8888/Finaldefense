@@ -1502,6 +1502,10 @@ function bulkApproveSelected() {
     const ids = Array.from(checked).map(cb => cb.value);
     if (ids.length === 0) return;
 
+    if (!confirm(`Are you sure you want to approve ${ids.length} selected influencer(s) and move them to the Pipeline stage (For Outreach)?`)) {
+        return;
+    }
+
     if (typeof showLoading === 'function') showLoading();
 
     const payload = new URLSearchParams();
