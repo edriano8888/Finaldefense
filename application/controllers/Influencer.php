@@ -558,7 +558,7 @@ class Influencer extends Brand_Controller {
         // Fetch all brands handled by this influencer's profile with per-brand metrics
         $handled_brands = [];
         if (!empty($influencer['profile_id'])) {
-            $handled_brands = $this->db->select('b.name as brand_name, c.pipeline_status, c.campaign_type, c.product_name, COALESCE(c.fee, 0) as fee, COALESCE(c.product_cost, 0) as product_cost, COALESCE(s.gmv, 0) as gmv', false)
+            $handled_brands = $this->db->select('b.name as brand_name, c.pipeline_status, c.campaign_type, c.product_name, c.created_at, c.updated_at, COALESCE(c.fee, 0) as fee, COALESCE(c.product_cost, 0) as product_cost, COALESCE(s.gmv, 0) as gmv, COALESCE(s.eng_rate, 0) as eng_rate', false)
                 ->from('collaborations c')
                 ->join('brands b', 'b.id = c.brand_id', 'inner')
                 ->join('influencer_account_stats s', 's.account_id = c.account_id', 'left')
