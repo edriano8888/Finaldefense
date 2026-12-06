@@ -65,9 +65,17 @@
                             <p class="text-xs text-gray-500"><?php echo isset($user_role) ? ucfirst($user_role) : 'User'; ?></p>
                         </div>
                         <div class="relative">
-                             <?php $nav_fallback = "https://ui-avatars.com/api/?name=" . urlencode(isset($user_name) ? $user_name : 'User') . "&background=1FAE5B&color=fff&rounded=true&bold=true"; ?>
-                             <?php $nav_avatar = !empty($user_profile_image) ? base_url($user_profile_image) : $nav_fallback; ?>
-                             <img src="<?php echo html_escape($nav_avatar); ?>" alt="User Avatar" class="w-9 h-9 rounded-full shadow-sm border-2 border-white object-cover">
+                             <?php
+                                $u_display = isset($user_name) ? trim($user_name) : 'User';
+                                $u_parts = preg_split('/\s+/', $u_display);
+                                $u_init = strtoupper(substr($u_parts[0] ?? 'U', 0, 1) . (isset($u_parts[1]) ? substr($u_parts[1], 0, 1) : ''));
+                             ?>
+                             <?php if (!empty($user_profile_image)): ?>
+                                 <img src="<?php echo html_escape(base_url($user_profile_image)); ?>" alt="<?php echo html_escape($u_init); ?>" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-9 h-9 rounded-full shadow-sm border-2 border-white object-cover">
+                                 <div style="display:none" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#0F6B3E] to-[#1FAE5B] text-white font-bold text-xs items-center justify-center shadow-sm border-2 border-white"><?php echo html_escape($u_init); ?></div>
+                             <?php else: ?>
+                                 <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#0F6B3E] to-[#1FAE5B] text-white font-bold text-xs flex items-center justify-center shadow-sm border-2 border-white"><?php echo html_escape($u_init); ?></div>
+                             <?php endif; ?>
                         </div>
                     </button>
                 </div>
