@@ -310,8 +310,8 @@
                             <th class="p-2.5">Brand</th>
                             <th class="p-2.5">Stage</th>
                             <th class="p-2.5">Product</th>
-                            <th class="p-2.5 text-center">Speed</th>
-                            <th class="p-2.5 text-center">Quality</th>
+                            <th class="p-2.5 text-center">Date Qualified</th>
+                            <th class="p-2.5 text-center">Speed &amp; Completion</th>
                             <th class="p-2.5 text-right">GMV ($)</th>
                             <th class="p-2.5 text-center">ROI</th>
                         </tr>
@@ -321,29 +321,24 @@
                             $hb_inv = (float)($hb->fee ?? 0) + (float)($hb->product_cost ?? 0);
                             $hb_gmv = (float)($hb->gmv ?? 0);
                             $hb_roi = $hb_inv > 0 ? round($hb_gmv / $hb_inv, 1) : 0;
-                            $hb_eng = (float)($hb->eng_rate ?? 0);
 
-                            $start_ts = !empty($hb->created_at) ? strtotime($hb->created_at) : time();
-                            $end_ts = !empty($hb->date_reviewed) ? strtotime($hb->date_reviewed) : time();
+                            $qualified_date = !empty($hb->date_reviewed) ? date('M j, Y', strtotime($hb->date_reviewed)) : '—';
+                            $start_ts = !empty($hb->date_reviewed) ? strtotime($hb->date_reviewed) : (!empty($hb->created_at) ? strtotime($hb->created_at) : time());
+                            $end_ts = time();
                             $days = max(0, (int)floor(($end_ts - $start_ts) / 86400));
                             $speed_label = ($days === 0) ? 'Same Day' : ($days . ($days === 1 ? ' day' : ' days'));
                             $speed_tag = ($days <= 3) ? 'Fast' : (($days <= 7) ? 'On-Time' : 'Standard');
-
-                            $quality_label = ($hb_eng >= 3.0 || $hb_gmv >= 10000) ? 'High Quality' : (($hb_eng >= 1.5) ? 'Good Quality' : 'Standard');
-                            $quality_cls = ($quality_label === 'High Quality') ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (($quality_label === 'Good Quality') ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+                            $is_done = (($hb->pipeline_status ?? '') === 'Campaign Completed');
+                            $completed_text = $is_done ? ('Completed: ' . date('M j, Y', $end_ts)) : 'Ongoing';
                         ?>
                             <tr>
                                 <td class="p-2.5 font-bold text-slate-900"><?php echo htmlspecialchars($hb->brand_name); ?></td>
                                 <td class="p-2.5 text-slate-600 font-semibold"><?php echo htmlspecialchars($hb->pipeline_status ?: 'Active'); ?></td>
                                 <td class="p-2.5 text-slate-600"><?php echo htmlspecialchars($hb->product_name ?: '—'); ?></td>
+                                <td class="p-2.5 text-center text-slate-700 font-semibold"><?php echo $qualified_date; ?></td>
                                 <td class="p-2.5 text-center">
-                                    <span class="font-bold text-slate-800 block"><?php echo $speed_label; ?></span>
-                                    <span class="text-[9px] font-bold text-emerald-600 uppercase"><?php echo $speed_tag; ?></span>
-                                </td>
-                                <td class="p-2.5 text-center">
-                                    <span class="px-2 py-0.5 rounded-full border text-[9px] font-extrabold <?php echo $quality_cls; ?>">
-                                        <?php echo $quality_label; ?>
-                                    </span>
+                                    <span class="font-bold text-slate-800 block"><?php echo $speed_label; ?> <span class="text-[9px] text-emerald-600 font-extrabold uppercase">(<?php echo $speed_tag; ?>)</span></span>
+                                    <span class="text-[9px] text-slate-500 font-medium"><?php echo $completed_text; ?></span>
                                 </td>
                                 <td class="p-2.5 text-right font-black text-slate-900">$<?php echo number_format($hb_gmv, 2); ?></td>
                                 <td class="p-2.5 text-center font-bold text-emerald-600"><?php echo number_format($hb_roi, 1); ?>x</td>
