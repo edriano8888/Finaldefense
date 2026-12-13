@@ -275,7 +275,7 @@
             const totalTasks = cfg.tasks.length;
             const completedCount = cfg.tasks.filter((_, idx) => !!checkedTasks[idx]).length;
             const allTasksChecked = completedCount === totalTasks;
-            const missingRequired = (cfg.fields || []).some(f => f.required && !String(fieldValues[f.key] || '').trim());
+            const missingRequired = (cfg.fields || []).some(f => !String(fieldValues[f.key] || '').trim());
             const canSubmit = allTasksChecked && !missingRequired && !submitting;
 
             const toggleTask = (idx) => {
@@ -364,7 +364,7 @@
                                     {cfg.fields.map(f => (
                                         <div key={f.key}>
                                             <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                                                {f.label} {f.required && <span className="text-red-500">*</span>}
+                                                {f.label} <span className="text-red-500">*</span>
                                             </label>
                                             <input
                                                 type={f.type || 'text'}
