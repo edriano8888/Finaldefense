@@ -249,7 +249,13 @@
 
             useEffect(() => {
                 if (pendingMove && pendingMove.influencer) {
-                    setCheckedTasks({});
+                    const storageKey = `collab_tasks_${pendingMove.influencer.id}_${pendingMove.targetStage}`;
+                    try {
+                        const saved = localStorage.getItem(storageKey);
+                        setCheckedTasks(saved ? JSON.parse(saved) : {});
+                    } catch (e) {
+                        setCheckedTasks({});
+                    }
                     const initial = {};
                     const cfg = STAGE_TASK_CHECKLISTS[pendingMove.targetStage];
                     if (cfg && cfg.fields) {
@@ -273,7 +279,15 @@
             const canSubmit = allTasksChecked && !missingRequired && !submitting;
 
             const toggleTask = (idx) => {
-                setCheckedTasks(prev => ({ ...prev, [idx]: !prev[idx] }));
+                setCheckedTasks(prev => {
+                    const next = { ...prev, [idx]: !prev[idx] };
+                    if (pendingMove && pendingMove.influencer) {
+                        try {
+                            localStorage.setItem(`collab_tasks_${pendingMove.influencer.id}_${pendingMove.targetStage}`, JSON.stringify(next));
+                        } catch (e) {}
+                    }
+                    return next;
+                });
             };
 
             const handleSubmit = async () => {
@@ -978,7 +992,7 @@
             );
         };
 
-        const InfluencerCard = ({ influencer, onDragStart, onViewProfile }) => {
+        const InfluencerCard = ({ influencer, onDragStart, onViewProfile, onOpenTasks }) => {
             const [isDragging, setIsDragging] = useState(false);
 
             const handleDragStart = (e) => {
@@ -1045,8 +1059,14 @@
                         </div>
                     )}
 
-                    <div className="mt-3 pt-3 border-t border-gray-50 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span className="text-[10px] text-gray-400">Updated today</span>
+                    <div className="mt-3 pt-3 border-t border-gray-50 flex justify-between items-center">
+                        <button 
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); if (onOpenTasks) onOpenTasks(influencer); }}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-[#0F6B3E] hover:bg-emerald-100 text-[11px] font-bold transition-colors"
+                        >
+                            <i className="fas fa-tasks text-[10px]"></i> Tasks
+                        </button>
                         <button 
                             onClick={() => onViewProfile(influencer)}
                             className="text-xs font-medium text-brand-green hover:underline"
@@ -1058,7 +1078,7 @@
             );
         };
 
-        const PipelineColumn = ({ title, influencers, onDrop, onDragOver, onViewProfile }) => {
+        const PipelineColumn = ({ title, influencers, onDrop, onDragOver, onViewProfile, onOpenTasks }) => {
             const config = STAGE_CONFIG[title] || { color: 'bg-gray-100', badgeColor: 'bg-gray-200 text-gray-800', borderColor: 'border-gray-300', icon: 'fa-circle' };
 
             return (
@@ -1094,6 +1114,7 @@
                                         e.dataTransfer.effectAllowed = "move";
                                     }}
                                     onViewProfile={onViewProfile}
+                                    onOpenTasks={onOpenTasks}
                                 />
                             ))}
                             {influencers.length === 0 && (
@@ -1422,6 +1443,13 @@ Best,
                                 onDrop={handleDrop}
                                 onDragOver={handleDragOver}
                                 onViewProfile={setSelectedInfluencer}
+                                onOpenTasks={(inf) => {
+                                    const stages = Object.keys(STAGE_CONFIG);
+                                    const cur = inf.pipeline_status || 'For Order Creation';
+                                    const idx = stages.indexOf(cur);
+                                    const nextStage = (idx >= 0 && idx < stages.length - 1) ? stages[idx + 1] : cur;
+                                    setPendingStageMove({ influencer: inf, sourceStage: cur, targetStage: nextStage });
+                                }}
                             />
                         ))}
                     </div>
